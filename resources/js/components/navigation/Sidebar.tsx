@@ -47,6 +47,11 @@ const iconsByHref: Record<string, ReactNode> = {
       <path d="M7 15h4" />
     </Icon>
   ),
+  "/imports": (
+    <Icon title="Importar e exportar">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+    </Icon>
+  ),
   "/history": (
     <Icon title="Histórico">
       <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6" />
@@ -74,6 +79,7 @@ const iconsByHref: Record<string, ReactNode> = {
 const labelsByHref: Record<string, string> = {
   "/dashboard": "Dashboard",
   "/subscriptions": "Assinaturas",
+  "/imports": "Importar e exportar",
   "/history": "Histórico",
   "/reports": "Relatórios",
   "/settings": "Configurações",
@@ -91,6 +97,7 @@ export default function Sidebar({ isMobileOpen, onClose }: SidebarProps) {
     { label: "Dashboard", href: "/dashboard" },
     { label: "Assinaturas", href: "/subscriptions" },
     { label: "Histórico", href: "/history" },
+    { label: "Importar e exportar", href: "/imports" },
     { label: "Relatórios", href: "/reports" },
     { label: "Configurações", href: "/settings" },
   ];
