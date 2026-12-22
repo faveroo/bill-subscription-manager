@@ -13,6 +13,18 @@ class BillingLedgerService
 {
     public const MAX_PRICE_CENTS = 99999999;
 
+    /** Civil billing date follows the account timezone, not a client clock. */
+    public static function todayFor(User $user): CarbonImmutable
+    {
+        $timezone = $user->getAttributes()['billing_reminder_timezone'] ?? config('app.timezone');
+        if (!is_string($timezone) || !in_array($timezone, \DateTimeZone::listIdentifiers(\DateTimeZone::ALL_WITH_BC), true)) {
+            $timezone = config('app.timezone');
+        }
+
+        return CarbonImmutable::now($timezone)->startOfDay();
+    }
+
+
     public static function cents(string $amount): int
     {
         if (!preg_match('/^\d{1,6}(?:\.\d{1,2})?$/D', $amount)) {

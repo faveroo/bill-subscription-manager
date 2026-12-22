@@ -3,6 +3,7 @@
 namespace App\Data\Subscription;
 
 use App\Http\Requests\SubscriptionRequest;
+use App\Services\BillingLedgerService;
 
 class CreateSubscriptionData
 {
@@ -28,7 +29,7 @@ class CreateSubscriptionData
         return new self(
             name: $validated['name'],
             price: (string) $validated['price'],
-            lastBilling: $validated['last_billing'] ?? today()->toDateString(),
+            lastBilling: $validated['last_billing'] ?? BillingLedgerService::todayFor($request->user())->toDateString(),
             billingCycle: $validated['billing_cycle_id'],
             category: $validated['category_id'] ?? null,
             service_url: $validated['service_url'] ?? '',

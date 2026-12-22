@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use App\Models\BillingOccurrence;
 
@@ -17,7 +16,7 @@ class DashboardLoaderService
             ->subscriptions()
             ->where('is_active', true)
             ->get();
-        $today = CarbonImmutable::today(config('app.timezone'));
+        $today = BillingLedgerService::todayFor(auth()->user());
         $start = $today->startOfMonth()->toDateString();
         $end = $today->endOfMonth()->toDateString();
         $ledger = app(BillingLedgerService::class);
@@ -42,7 +41,7 @@ class DashboardLoaderService
         return [
             'subscriptions' => User::find(Auth::id())
                 ->subscriptions()
-                ->where('next_billing_date', '<=', Carbon::now()->addDays(10))
+                ->where('next_billing_date', '<=', $today->addDays(10)->toDateString())
                 ->where('is_active', true)
                 ->with('billingCycle')
                 ->get()
@@ -52,7 +51,8 @@ class DashboardLoaderService
             'totalAnnually' => $this->totalAnnually(),
             'events' => $events,
             'occurrences' => $occurrences->map(fn ($occurrence) => $occurrence->payload($today)),
-            'ledgerTotals' => $totals
+            'ledgerTotals' => $totals,
+            'ledgerToday' => $today->toDateString()
         ];
     }
 
@@ -76,7 +76,7 @@ class DashboardLoaderService
 
     public function totalAnnually(): float
     {
-        $today = CarbonImmutable::today(config('app.timezone'));
+        $today = BillingLedgerService::todayFor(auth()->user());
         $start = $today->startOfYear()->toDateString();
         $end = $today->endOfYear()->toDateString();
         $total = 0;

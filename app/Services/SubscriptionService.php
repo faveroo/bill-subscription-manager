@@ -106,7 +106,7 @@ class SubscriptionService
             if ($oldCents !== $newCents) {
                 // Future, unconfirmed estimates can be revised. Never change
                 // the amount of an already due, overdue or confirmed charge.
-                $future = $subscription->occurrences()->where('due_date', '>', today()->toDateString())
+                $future = $subscription->occurrences()->where('due_date', '>', BillingLedgerService::todayFor($subscription->user)->toDateString())
                     ->whereNull('paid_at')->whereNull('voided_at');
                 $effectiveIndex = $future->min('installment_index')
                     ?? ((int) ($subscription->occurrences()->max('installment_index') ?? -1) + 1);
@@ -126,11 +126,11 @@ class SubscriptionService
         return DB::transaction(function () use ($subscription) {
             $subscription = Subscription::query()->lockForUpdate()->findOrFail($subscription->id);
             if ($subscription->is_active) {
-                $subscription->occurrences()->whereNull('paid_at')->where('due_date', '>=', today()->toDateString())
+                $subscription->occurrences()->whereNull('paid_at')->where('due_date', '>=', BillingLedgerService::todayFor($subscription->user)->toDateString())
                     ->whereNull('voided_at')->update(['voided_at' => now()]);
             } else {
-                $subscription->ledger_resume_on = today()->toDateString();
-                $subscription->occurrences()->whereNull('paid_at')->where('due_date', '>=', today()->toDateString())
+                $subscription->ledger_resume_on = BillingLedgerService::todayFor($subscription->user)->toDateString();
+                $subscription->occurrences()->whereNull('paid_at')->where('due_date', '>=', BillingLedgerService::todayFor($subscription->user)->toDateString())
                     ->whereNotNull('voided_at')->update(['voided_at' => null, 'amount_cents' => BillingLedgerService::cents((string) $subscription->price)]);
             }
             $subscription->update([

@@ -18,6 +18,10 @@ No bank operation or automatic payment occurs.
   generated. Due-today, overdue, historical, and confirmed amounts are immutable;
   the earliest affected index is recorded in the price history. A cadence or legacy date edit is rejected once occurrences exist,
   pending a future explicit replan flow.
+- The authoritative billing date is the account's reminder timezone (IANA),
+  falling back to the application timezone. Dashboard/date rules and price
+  or cancellation boundary decisions use that civil date; timestamps are not
+  migrated.
 - Dashboard totals are scoped to due dates in the displayed month (not cash
   received during that month). Older unpaid occurrences remain actionable in
   the list. Annual estimate uses recorded amounts and projected anchored dues.

@@ -118,3 +118,21 @@ test('cancellation voids future estimates but preserves due history and explicit
     $voided = $sub->occurrences()->whereNotNull('voided_at')->sole();
     $this->actingAs($owner)->post(route('occurrences.pay', $voided->id), [])->assertSessionHasErrors('paid_amount_cents');
 });
+
+test('billing date follows account civil timezone at UTC month boundary', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-03-01 01:00:00', 'UTC'));
+    $owner = User::factory()->create();
+    $other = User::factory()->create();
+
+    // Keep this test runnable on the standalone ledger branch before adding
+    // the scheduler-preference migration in the integrated branch.
+    $owner->forceFill(['billing_reminder_timezone' => 'America/Sao_Paulo']);
+    $other->forceFill(['billing_reminder_timezone' => 'Asia/Tokyo']);
+    expect(BillingLedgerService::todayFor($owner)->toDateString())->toBe('2026-02-28')
+        ->and(BillingLedgerService::todayFor($other)->toDateString())->toBe('2026-03-01');
+
+    $this->actingAs($owner);
+    expect((new \App\Services\DashboardLoaderService)->load()['ledgerToday'])->toBe('2026-02-28');
+    $this->actingAs($other);
+    expect((new \App\Services\DashboardLoaderService)->load()['ledgerToday'])->toBe('2026-03-01');
+});

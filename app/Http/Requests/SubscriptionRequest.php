@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Services\BillingLedgerService;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
@@ -15,11 +16,13 @@ class SubscriptionRequest extends FormRequest
 
     public function rules()
     {
+        $today = BillingLedgerService::todayFor($this->user());
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'price' => ['required', 'regex:/^\d{1,6}(?:\.\d{1,2})?$/D'],
-            'last_billing' => ['required_without:first_due_date', 'nullable', 'date_format:Y-m-d', 'before_or_equal:today', 'after_or_equal:'.today()->subYears(5)->toDateString()],
-            'first_due_date' => ['required_without:last_billing', 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.today()->subYears(5)->toDateString(), 'before_or_equal:'.today()->addYears(10)->toDateString()],
+            'last_billing' => ['required_without:first_due_date', 'nullable', 'date_format:Y-m-d', 'before_or_equal:'.$today->toDateString(), 'after_or_equal:'.$today->subYears(5)->toDateString()],
+            'first_due_date' => ['required_without:last_billing', 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.$today->subYears(5)->toDateString(), 'before_or_equal:'.$today->addYears(10)->toDateString()],
             'installment_count' => ['nullable', 'integer', 'min:1', 'max:600'],
             'billing_cycle_id' => ['required', 'exists:billing_cycles,id'],
             'category_id' => ['nullable', 'exists:categories,id'],
