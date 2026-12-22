@@ -22,7 +22,7 @@ class LedgerExportController extends Controller
     {
         $format = $request->validate(['format' => ['required', 'in:json,csv']])['format'];
         $owner = $request->user();
-        $today = CarbonImmutable::today(config('app.timezone'));
+        $today = BillingLedgerService::todayFor($owner);
         $records = [];
 
         // Bounded stored facts only; exporting never writes to or generates the ledger.

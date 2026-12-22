@@ -19,11 +19,12 @@ class ReviewedImportController extends Controller
 {
     private const CYCLES = ['Semanal', 'Mensal', 'Trimestral', 'Anual'];
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $today = BillingLedgerService::todayFor($request->user());
         return Inertia::render('imports/Index', [
-            'minDueDate' => today()->subYears(5)->toDateString(),
-            'maxDueDate' => today()->addYears(10)->toDateString(),
+            'minDueDate' => $today->subYears(5)->toDateString(),
+            'maxDueDate' => $today->addYears(10)->toDateString(),
             'billingCycles' => BillingCycle::query()->whereIn('name', self::CYCLES)->orderBy('id')->get(['id', 'name']),
         ]);
     }
@@ -51,7 +52,7 @@ class ReviewedImportController extends Controller
         ])->validate();
 
         // Canonical key order and integer types ensure equivalent JSON retries match.
-        // Preserve the row sequence and multiplicity: two deliberately reviewed rows may be identical.
+        // Preserve multiplicity while treating a reordered identical review as replay.
         $rows = array_map(static fn (array $row) => [
             'name' => $row['name'],
             'amount_cents' => (int) $row['amount_cents'],
@@ -59,12 +60,15 @@ class ReviewedImportController extends Controller
             'first_due_date' => $row['first_due_date'],
             'installment_count' => isset($row['installment_count']) ? (int) $row['installment_count'] : null,
         ], $data['rows']);
-        $fingerprint = hash('sha256', json_encode($rows, JSON_THROW_ON_ERROR));
+        $canonical = array_map(static fn (array $row) => json_encode($row, JSON_THROW_ON_ERROR), $rows);
+        sort($canonical, SORT_STRING);
+        $fingerprint = hash('sha256', json_encode($canonical, JSON_THROW_ON_ERROR));
         $userId = $request->user()->id;
+        $today = BillingLedgerService::todayFor($request->user());
         $batchId = strtolower($data['batch_id']);
 
-        return DB::transaction(function () use ($subscriptions, $userId, $batchId, $fingerprint, $rows) {
-            User::query()->whereKey($userId)->lockForUpdate()->firstOrFail();
+        return DB::transaction(function () use ($subscriptions, $userId, $batchId, $fingerprint, $rows, $today) {
+            $owner = User::query()->whereKey($userId)->lockForUpdate()->firstOrFail();
             $receipt = DB::table('reviewed_imports')->where('user_id', $userId)->where('batch_id', $batchId)->first();
 
             if ($receipt) {
@@ -76,18 +80,38 @@ class ReviewedImportController extends Controller
 
                 return response()->json(['imported_count' => count($ids), 'subscription_ids' => $ids, 'replayed' => true]);
             }
+            $sameReview = DB::table('reviewed_imports')->where('user_id', $userId)->where('fingerprint', $fingerprint)->first();
+            if ($sameReview) {
+                $ids = json_decode($sameReview->subscription_ids, true, flags: JSON_THROW_ON_ERROR);
+                return response()->json(['imported_count' => count($ids), 'subscription_ids' => $ids, 'replayed' => true]);
+            }
 
             validator(['rows' => $rows], [
                 'rows.*.billing_cycle_id' => ['required', Rule::exists('billing_cycles', 'id')->whereIn('name', self::CYCLES)],
-                'rows.*.first_due_date' => ['after_or_equal:'.today()->subYears(5)->toDateString(), 'before_or_equal:'.today()->addYears(10)->toDateString()],
+                'rows.*.first_due_date' => ['after_or_equal:'.$today->subYears(5)->toDateString(), 'before_or_equal:'.$today->addYears(10)->toDateString()],
             ])->validate();
+
+            foreach ($rows as $row) {
+                // Exact overlaps are rejected as a unit instead of guessing whether
+                // two equal subscriptions refer to the same service.
+                $overlap = $owner->subscriptions()->where('name', $row['name'])
+                    ->where('price', BillingLedgerService::decimal($row['amount_cents']))
+                    ->where('billing_cycle_id', $row['billing_cycle_id'])
+                    ->where(function ($query) use ($row) {
+                        $query->whereDate('first_due_date', $row['first_due_date'])
+                            ->orWhere(fn ($legacy) => $legacy->whereNull('first_due_date')->whereDate('next_billing_date', $row['first_due_date']));
+                    })->exists();
+                if ($overlap) {
+                    return response()->json(['message' => 'Há um compromisso igual a um item revisado. Nenhum item foi importado; confira os existentes e selecione somente os novos.'], 409);
+                }
+            }
 
             $ids = [];
             foreach ($rows as $row) {
                 $subscription = $subscriptions->create(new CreateSubscriptionData(
                     name: $row['name'],
                     price: BillingLedgerService::decimal($row['amount_cents']),
-                    lastBilling: today()->toDateString(),
+                    lastBilling: $today->toDateString(),
                     category: null,
                     billingCycle: $row['billing_cycle_id'],
                     userId: $userId,

@@ -40,6 +40,31 @@ test('reviewed imports keep deliberate duplicates and exact retries without paym
     expect($user->subscriptions()->count())->toBe(2);
 });
 
+test('reordered reviews replay across batch IDs and partial overlaps are atomic', function () {
+    $user = User::factory()->create();
+    $batch = reviewedBatch();
+    $batch['rows'][] = array_replace($batch['rows'][0], ['name' => 'Other fixture']);
+    $created = $this->actingAs($user)->postJson('/imports', $batch)->assertCreated()->json();
+    $newBatch = ['batch_id' => (string) Str::uuid(), 'rows' => array_reverse($batch['rows'])];
+    $response = $this->postJson('/imports', $newBatch)->assertOk()->assertJsonPath('replayed', true)->json();
+    expect($response['subscription_ids'])->toBe($created['subscription_ids']);
+    $newBatch['batch_id'] = (string) Str::uuid();
+    $newBatch['rows'][0]['name'] = 'New independent item';
+    $this->postJson('/imports', $newBatch)->assertConflict();
+    expect($user->subscriptions()->count())->toBe(2);
+    expect(DB::table('reviewed_imports')->count())->toBe(1);
+});
+
+test('JSON import throttle does not turn a failure into HTML redirect', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    for ($i = 0; $i < 10; $i++) {
+        $this->postJson('/imports', [])->assertUnprocessable();
+    }
+    $this->postJson('/imports', [])->assertStatus(429)->assertJsonStructure(['message']);
+    expect($user->subscriptions()->count())->toBe(0);
+});
+
 test('reviewed imports validate every row and reject raw data or ownership fields', function () {
     $user = User::factory()->create();
     $batch = reviewedBatch();

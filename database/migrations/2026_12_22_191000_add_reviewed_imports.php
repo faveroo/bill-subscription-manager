@@ -20,6 +20,7 @@ return new class extends Migration
             $table->json('subscription_ids');
             $table->timestamp('created_at');
             $table->unique(['user_id', 'batch_id']);
+            $table->unique(['user_id', 'fingerprint']);
         });
     }
 
