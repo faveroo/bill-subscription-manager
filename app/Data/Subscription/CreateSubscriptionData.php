@@ -33,7 +33,7 @@ class CreateSubscriptionData
             login_identifier: $validated['login_identifier'],
             notes: $validated['notes'],
             userId: auth()->id(),
-            freeTrialDays: $validated['free_trial_days']
+            freeTrialDays: $validated['free_trial_days'] ?? null
         );
     }
 }
