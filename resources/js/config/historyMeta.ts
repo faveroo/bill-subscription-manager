@@ -10,7 +10,7 @@ export const historyMeta: Record<HistoryType, {
     A: {
         label: 'Assinatura ativada',
         className: 'bg-blue-500/10 text-blue-400',
-        description: (item, billing_cycle) => `A assinatura foi ativada. A cobrança de ${formatCurrencyBRL(item.amount)} por ciclo não comprova pagamento.`,
+        description: (item) => `A assinatura foi ativada. A cobrança de ${formatCurrencyBRL(item.amount)} por ciclo não comprova pagamento.`,
     },
     C: {
         label: 'Assinatura cancelada',

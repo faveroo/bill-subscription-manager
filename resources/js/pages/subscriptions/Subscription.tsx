@@ -6,11 +6,11 @@ import type { SubscriptionInfoProps } from '@/types/pages/subscriptions';
 import OccurrenceList from '@/components/billing/OccurrenceList';
 import MainLayout from '../../layouts/MainLayout';
 
-function formatCurrencyBRL(value: number) {
+function formatCurrencyBRL(value: number | string) {
     return new Intl.NumberFormat('pt-BR', {
         style: 'currency',
         currency: 'BRL',
-    }).format(value);
+    }).format(Number(value));
 }
 
 function parseDateOnlyToUtcNoon(value?: string | Date) {

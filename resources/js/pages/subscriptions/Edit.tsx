@@ -108,12 +108,13 @@ export default function EditSubscription({
 
                 <div className="rounded-xl border border-white/10 bg-zinc-900/35 p-6 shadow-sm shadow-black/30 ring-1 ring-white/5">
                     <form onSubmit={handleSubmit} className="space-y-5">
+                        <p className="rounded-lg border border-white/10 bg-zinc-800 p-3 text-sm text-zinc-300">Alterações de preço valem apenas para cobranças ainda não geradas. Quando já existem cobranças, o ciclo e a data de referência não podem mudar. A data de referência não confirma pagamento.</p>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="edit-name" className="mb-1 block text-sm font-medium text-white">
                                     Nome
                                 </label>
-                                <input
+                                <input id="edit-name" aria-invalid={!!errors.name}
                                     type="text"
                                     value={data.name}
                                     onChange={(e) =>
@@ -129,10 +130,10 @@ export default function EditSubscription({
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="edit-price" className="mb-1 block text-sm font-medium text-white">
                                     Preço (R$)
                                 </label>
-                                <input
+                                <input id="edit-price" aria-invalid={!!errors.price}
                                     type="number"
                                     inputMode="decimal"
                                     step="0.01"
@@ -150,10 +151,10 @@ export default function EditSubscription({
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="edit-category_id" className="mb-1 block text-sm font-medium text-white">
                                     Categoria
                                 </label>
-                                <select
+                                <select id="edit-category_id" aria-invalid={!!errors.category_id}
                                     value={data.category_id}
                                     onChange={(e) =>
                                         setData('category_id', e.target.value)
@@ -187,10 +188,10 @@ export default function EditSubscription({
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="edit-billing_cycle_id" className="mb-1 block text-sm font-medium text-white">
                                     Ciclo de cobrança
                                 </label>
-                                <select
+                                <select id="edit-billing_cycle_id" aria-invalid={!!errors.billing_cycle_id}
                                     value={data.billing_cycle_id}
                                     onChange={(e) =>
                                         setData(
@@ -227,10 +228,10 @@ export default function EditSubscription({
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium text-white">
-                                    Última cobrança
+                                <label htmlFor="edit-last_billing" className="mb-1 block text-sm font-medium text-white">
+                                    Data de referência
                                 </label>
-                                <input
+                                <input id="edit-last_billing" aria-invalid={!!errors.last_billing}
                                     type="date"
                                     value={data.last_billing}
                                     onChange={(e) =>

@@ -176,7 +176,7 @@ export default function Assinaturas() {
                                 <SubscriptionCard
                                     key={subscription.id}
                                     subscription={subscription}
-                                    priceLabel={money.format(subscription.price)}
+                                    priceLabel={money.format(Number(subscription.price))}
                                     nextBillingLabel={
                                         subscription.next_billing_date
                                     }

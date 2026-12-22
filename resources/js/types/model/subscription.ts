@@ -4,7 +4,7 @@ import { category } from './category';
 export type Subscription = {
     id: number;
     name: string;
-    price: number;
+    price: number | string;
     is_active: boolean;
     last_billing?: string | Date;
     next_billing_date: string;
@@ -12,6 +12,6 @@ export type Subscription = {
     category?: category;
     service_url: string;
     login_identifier: string;
-    notes: Text;
-    total_paid: number;
+    notes: string | null;
+    total_paid: number | string;
 };
