@@ -47,7 +47,7 @@ npm audit
 - [Ledger e compatibilidade de histórico](BILLING_LEDGER.md)
 - [Roadmap](docs/roadmap.md)
 - [Sprint 01](docs/sprint-01.md) · [Sprints 02/03](docs/sprint-02.md)
-- [Importação e exportação privadas](docs/import.md)
+- [Importação e exportação privadas](docs/import.md) · [Backup e recuperação](docs/backup-restore.md)
 - [Regras de engenharia](AGENTS.md)
 
 Segurança, correção e dados privados antes de conveniência. Não forneça senhas bancárias ou números completos de cartões.
