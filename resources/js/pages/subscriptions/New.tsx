@@ -27,7 +27,8 @@ function addBillingCycle(lastBilling: Date, billingCycleName: string, freeTrialD
         base.setDate(base.getDate() + 7);
         return base;
     }
-    const months = normalized === 'mensal' ? 1 : normalized === 'trimestral' ? 3 : normalized === 'anual' ? 12 : 0;
+    if (normalized === 'anual') return new Date(base.getFullYear() + 1, base.getMonth(), base.getDate());
+    const months = normalized === 'mensal' ? 1 : normalized === 'trimestral' ? 3 : 0;
     if (!months) return null;
     const day = base.getDate();
     base.setDate(1);
@@ -144,10 +145,10 @@ export default function NewSubscription({
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                             <div className="sm:col-span-2">
-                                <label htmlFor="new-free_trial_days" htmlFor="new-last_billing" htmlFor="new-billing_cycle_id" htmlFor="new-notes" htmlFor="new-category_id" htmlFor="new-price" htmlFor="new-service_url" htmlFor="new-login_identifier" htmlFor="new-name" className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="new-name" className="mb-1 block text-sm font-medium text-white">
                                     Nome
                                 </label>
-                                <input id="new-free_trial_days" aria-invalid={!!errors.free_trial_days} id="new-last_billing" aria-invalid={!!errors.last_billing} id="new-billing_cycle_id" aria-invalid={!!errors.billing_cycle_id} id="new-notes" aria-invalid={!!errors.notes} id="new-category_id" aria-invalid={!!errors.category_id} id="new-price" aria-invalid={!!errors.price} id="new-service_url" aria-invalid={!!errors.service_url} id="new-login_identifier" aria-invalid={!!errors.login_identifier} id="new-name" aria-invalid={!!errors.name}
+                                <input id="new-name" aria-invalid={!!errors.name}
                                     type="text"
                                     placeholder="Nome da assinatura (Ex: Netflix, Spotify)"
                                     value={data.name}
@@ -170,10 +171,10 @@ export default function NewSubscription({
                             </div>
 
                             <div className='sm:col-span-2'>
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="new-login_identifier" className="mb-1 block text-sm font-medium text-white">
                                     Login
                                 </label>
-                                <input
+                                <input id="new-login_identifier" aria-invalid={!!errors.login_identifier}
                                     type="text"
                                     placeholder="Email ou Username"
                                     value={data.login_identifier}
@@ -190,10 +191,10 @@ export default function NewSubscription({
                             </div>
 
                             <div className='sm:col-span-4'>
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="new-service_url" className="mb-1 block text-sm font-medium text-white">
                                     URL do serviço
                                 </label>
-                                <input
+                                <input id="new-service_url" aria-invalid={!!errors.service_url}
                                     type="text"
                                     placeholder="https://exemplo.com"
                                     value={data.service_url}
@@ -210,10 +211,10 @@ export default function NewSubscription({
                             </div>
 
                             <div className='sm:col-span-2'>
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="new-price" className="mb-1 block text-sm font-medium text-white">
                                     Preço (R$)
                                 </label>
-                                <input
+                                <input id="new-price" aria-invalid={!!errors.price}
                                     type="number"
                                     inputMode="decimal"
                                     step="0.01"
@@ -232,10 +233,10 @@ export default function NewSubscription({
                             </div>
 
                             <div className='sm:col-span-2'>
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="new-category_id" className="mb-1 block text-sm font-medium text-white">
                                     Categoria
                                 </label>
-                                <select
+                                <select id="new-category_id" aria-invalid={!!errors.category_id}
                                     value={data.category_id}
                                     onChange={(e) =>
                                         setData('category_id', e.target.value)
@@ -269,10 +270,10 @@ export default function NewSubscription({
                             </div>
 
                             <div className="sm:col-span-4">
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="new-notes" className="mb-1 block text-sm font-medium text-white">
                                     Observações
                                 </label>
-                                <textarea
+                                <textarea id="new-notes" aria-invalid={!!errors.notes}
                                     rows={3}
                                     placeholder="Informações úteis sobre a assinatura"
                                     value={data.notes}
@@ -289,10 +290,10 @@ export default function NewSubscription({
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="new-billing_cycle_id" className="mb-1 block text-sm font-medium text-white">
                                     Ciclo de cobrança
                                 </label>
-                                <select
+                                <select id="new-billing_cycle_id" aria-invalid={!!errors.billing_cycle_id}
                                     value={data.billing_cycle_id}
                                     onChange={(e) =>
                                         setData(
@@ -329,10 +330,10 @@ export default function NewSubscription({
                             </div>
 
                             <div className='sm:col-span-2'>
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="new-last_billing" className="mb-1 block text-sm font-medium text-white">
                                     Última cobrança
                                 </label>
-                                <input
+                                <input id="new-last_billing" aria-invalid={!!errors.last_billing}
                                     type="date"
                                     value={data.last_billing}
                                     onChange={(e) =>
@@ -348,10 +349,10 @@ export default function NewSubscription({
                             </div>
 
                             <div>
-                                <label className="flex items-center gap-2 mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="new-free_trial_days" className="flex items-center gap-2 mb-1 block text-sm font-medium text-white">
                                     Teste grátis (dias)
                                 </label>
-                                <input
+                                <input id="new-free_trial_days" aria-invalid={!!errors.free_trial_days}
                                     type="number"
                                     min="0"
                                     max="365"
