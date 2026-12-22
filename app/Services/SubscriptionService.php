@@ -11,18 +11,23 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use App\Events\SubscriptionCreated;
 use App\Events\SubscriptionToggled;
+use App\Enums\CommitmentKind;
 
 class SubscriptionService
 {
     public function create(CreateSubscriptionData $data): Subscription
     {
-        $user = User::findOrFail($data->userId);
-
-        return DB::transaction(function () use ($user, $data) {
+        return DB::transaction(function () use ($data) {
+            // Serialize owner-level creation with import overlap checks.
+            // Deliberate manual duplicates are still allowed.
+            $user = User::query()->lockForUpdate()->findOrFail($data->userId);
             $lastBilling = $this->calculateLastBilling(
                 $data->lastBilling,
                 $data->firstDueDate ? null : $data->freeTrialDays
             );
+
+            $kind = $data->commitmentKind ?? ($data->installmentCount ? CommitmentKind::Installment->value : CommitmentKind::Fixed->value);
+            $this->validateKind($kind, $data->installmentCount);
 
             $subscription = $user->subscriptions()->create([
                 'name' => $data->name,
@@ -36,6 +41,10 @@ class SubscriptionService
                 'first_due_date' => $data->firstDueDate,
                 'next_billing_date' => $data->firstDueDate,
                 'installment_count' => $data->installmentCount,
+                'commitment_kind' => $kind,
+                'trial_ends_on' => $data->trialEndsOn,
+                'renewal_review_on' => $data->renewalReviewOn,
+                'cancellation_deadline_on' => $data->cancellationDeadlineOn,
             ]);
 
             $subscription->forceFill([
@@ -63,6 +72,25 @@ class SubscriptionService
             if ($generated && $scheduleChanged) {
                 throw ValidationException::withMessages(['billing_cycle_id' => 'Este compromisso possui cobranças registradas; altere somente nome, categoria ou preço.']);
             }
+            $metadata = array_intersect_key($data->commitmentMetadata, array_flip([
+                'commitment_kind', 'installment_count', 'trial_ends_on', 'renewal_review_on', 'cancellation_deadline_on',
+            ]));
+            if (array_key_exists('commitment_kind', $metadata) || array_key_exists('installment_count', $metadata)) {
+                $kind = $metadata['commitment_kind'] ?? $subscription->commitment_kind;
+                $count = array_key_exists('installment_count', $metadata) ? $metadata['installment_count'] : $subscription->installment_count;
+                $count = $count === null ? null : (int) $count;
+                if ($kind !== CommitmentKind::Installment->value && !array_key_exists('installment_count', $metadata)) {
+                    $count = null;
+                }
+                $this->validateKind($kind, $count);
+                if ($generated && $count !== $subscription->installment_count) {
+                    throw ValidationException::withMessages(['installment_count' => 'Não altere o total de parcelas após o registro de cobranças.']);
+                }
+                $metadata['commitment_kind'] = $kind;
+                $metadata['installment_count'] = $count;
+            }
+            $subscription->fill($metadata);
+
             $oldCents = BillingLedgerService::cents((string) $subscription->price);
             if ($data->name !== null) {
                 $subscription->name = $data->name;
@@ -142,6 +170,19 @@ class SubscriptionService
 
             return $subscription;
         });
+    }
+
+    private function validateKind(string $kind, ?int $count): void
+    {
+        if (!CommitmentKind::tryFrom($kind)) {
+            throw ValidationException::withMessages(['commitment_kind' => 'Tipo de compromisso inválido.']);
+        }
+        if ($kind === CommitmentKind::Installment->value && ($count === null || $count < 1 || $count > 600)) {
+            throw ValidationException::withMessages(['installment_count' => 'Informe de 1 a 600 parcelas.']);
+        }
+        if ($kind !== CommitmentKind::Installment->value && $count !== null) {
+            throw ValidationException::withMessages(['installment_count' => 'Somente compromissos parcelados têm quantidade de parcelas.']);
+        }
     }
 
     protected function calculateLastBilling(string $lastBilling, ?int $freeTrialDays): Carbon

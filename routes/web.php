@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BillingOccurrenceController;
+use App\Http\Controllers\BillingReportController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\NotificationController;
@@ -38,9 +39,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
 
-    Route::inertia('/reports', 'reports/Index')->name('reports.index');
+    Route::get('/reports', [BillingReportController::class, 'index'])->name('reports.index');
 
     Route::inertia('/settings', 'settings/Index')->name('settings.index');
 
     Route::inertia('/profile', 'profile/Index')->name('profile.index');
 });
+
+require __DIR__.'/imports.php';

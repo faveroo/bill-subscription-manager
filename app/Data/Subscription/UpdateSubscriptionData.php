@@ -14,6 +14,7 @@ class UpdateSubscriptionData
         public ?string $lastBilling = null,
         public ?int $category = null,
         public bool $resetNotifiedAt = false,
+        public array $commitmentMetadata = [],
     ) {}
 
     public static function fromRequest(SubscriptionEditRequest $request): self
@@ -26,6 +27,9 @@ class UpdateSubscriptionData
             billingCycleId: (int) $validated['billing_cycle_id'],
             lastBilling: $validated['last_billing'],
             category: isset($validated['category_id']) ? (int) $validated['category_id'] : null,
+            commitmentMetadata: array_intersect_key($validated, array_flip([
+                'commitment_kind', 'installment_count', 'trial_ends_on', 'renewal_review_on', 'cancellation_deadline_on',
+            ])),
         );
     }
 

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { getSubscriptionIcon } from '@/icons/subscriptionIcons';
 import { cn } from '@/lib/utils';
 import type { EditSubscriptionPageProps } from '@/types/pages/subscriptions';
+import CommitmentMetadata, { defaultMetadata } from '@/components/subscriptions/CommitmentMetadata';
 import MainLayout from '../../layouts/MainLayout';
 
 export default function EditSubscription({
@@ -50,7 +51,7 @@ export default function EditSubscription({
         return '';
     }
 
-    const { data, setData, put, processing, errors } = useForm({
+    const { data, setData, put, processing, errors, transform } = useForm({
         name: subscription.name ?? '',
         price: String(subscription.price ?? ''),
         category_id: String(subscription.category?.id ?? ''),
@@ -59,6 +60,12 @@ export default function EditSubscription({
         service_url: String(subscription.service_url ?? ''),
         login_identifier: String(subscription.login_identifier ?? ''),
         notes: String(subscription.notes ?? ''),
+        ...defaultMetadata,
+        commitment_kind: subscription.commitment_kind ?? (subscription.installment_count ? 'installment' : 'fixed'),
+        installment_count: String(subscription.installment_count ?? ''),
+        trial_ends_on: subscription.trial_ends_on ?? '',
+        renewal_review_on: subscription.renewal_review_on ?? '',
+        cancellation_deadline_on: subscription.cancellation_deadline_on ?? '',
     });
 
     const fieldBase =
@@ -71,6 +78,7 @@ export default function EditSubscription({
 
     function handleSubmit(e: React.SubmitEvent) {
         e.preventDefault();
+        transform((value) => ({ ...value, category_id: value.category_id || null, installment_count: value.commitment_kind === 'installment' ? value.installment_count || null : null, trial_ends_on: value.trial_ends_on || null, renewal_review_on: value.renewal_review_on || null, cancellation_deadline_on: value.cancellation_deadline_on || null }));
         put(`/subscriptions/${subscription.id}`);
     }
 
@@ -247,6 +255,7 @@ export default function EditSubscription({
                             </div>
                         </div>
 
+                        <div className="border-t border-white/10 pt-5"><CommitmentMetadata prefix="edit" value={data} errors={errors} onChange={(values) => setData((previous) => ({ ...previous, ...values }))} /></div>
                         <div className="flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row sm:justify-end">
                             <Link
                                 href={`/subscriptions/${subscription.id}`}

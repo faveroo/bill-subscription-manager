@@ -29,7 +29,11 @@ class Subscription extends Model
         'notes',
         'first_due_date',
         'anchor_day',
-        'installment_count'
+        'installment_count',
+        'commitment_kind',
+        'trial_ends_on',
+        'renewal_review_on',
+        'cancellation_deadline_on',
     ];
 
     public function casts(): array
@@ -44,6 +48,9 @@ class Subscription extends Model
             'anchor_day' => 'integer',
             'installment_count' => 'integer',
             'ledger_resume_on' => 'immutable_date:Y-m-d',
+            'trial_ends_on' => 'immutable_date:Y-m-d',
+            'renewal_review_on' => 'immutable_date:Y-m-d',
+            'cancellation_deadline_on' => 'immutable_date:Y-m-d',
         ];
     }
 

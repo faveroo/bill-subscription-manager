@@ -1,8 +1,8 @@
 # Operação das cobranças previstas
 
-O comando `app:update-next-billing` gera uma janela de 90 dias de ocorrências previstas. Não muda uma ocorrência para paga. `subscriptions:check-expiring` consulta ocorrências não confirmadas, de compromissos ativos. Por padrão, lembretes estão **desativados** para cada usuário; a preferência inclui fuso horário. Os avisos desta etapa são internos, persistidos na tabela de notificações. Não há envio de e-mail, SMS ou transação bancária.
+O comando `app:update-next-billing` gera uma janela de 90 dias no fuso civil de cada usuário de ocorrências previstas. Não muda uma ocorrência para paga. `subscriptions:check-expiring` consulta ocorrências não confirmadas e datas de decisão (fim do teste, revisão de renovação e prazo de cancelamento) de compromissos ativos. As datas de decisão são opcionais, informadas pelo usuário, não recorrentes e nunca renovam nem cancelam contratos. Por padrão, lembretes estão **desativados** para cada usuário; a preferência inclui fuso horário. Os avisos desta etapa são internos, persistidos na tabela de notificações. Não há envio de e-mail, SMS ou transação bancária.
 
-O identificador de cada aviso interno deriva de usuário, ocorrência, data e antecedência; reprocessar a agenda não cria duplicatas. A confirmação de pagamento continua sendo uma ação separada. Avisos não entregues por interrupção superior a um dia não são retroativos nesta etapa; a agenda ainda mostra as pendências.
+O identificador de cada aviso interno deriva de usuário, ocorrência, data e antecedência nas cobranças, ou usuário, compromisso, tipo de decisão, data e antecedência nos prazos; reprocessar a agenda não cria duplicatas. Uma data de decisão alterada pode gerar novo aviso, mas restaurar uma data anterior não duplica o aviso original. O histórico de notificações não representa o estado atual do compromisso. A confirmação de pagamento continua sendo uma ação separada. Avisos não entregues por interrupção superior a um dia não são retroativos nesta etapa; a agenda ainda mostra as pendências.
 
 ## Execução local com Compose
 

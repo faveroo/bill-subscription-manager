@@ -27,6 +27,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $message = "Muitas tentativas. Tente novamente em {$seconds} segundos.";
 
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 429, $e->getHeaders());
+        }
+
         return back($status)
             ->with('error', $message)
             ->withErrors([

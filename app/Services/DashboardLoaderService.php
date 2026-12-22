@@ -52,7 +52,8 @@ class DashboardLoaderService
             'events' => $events,
             'occurrences' => $occurrences->map(fn ($occurrence) => $occurrence->payload($today)),
             'ledgerTotals' => $totals,
-            'ledgerToday' => $today->toDateString()
+            'ledgerToday' => $today->toDateString(),
+            ...app(CommitmentDecisionService::class)->list(auth()->user(), $today)
         ];
     }
 

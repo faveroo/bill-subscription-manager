@@ -19,7 +19,11 @@ class CreateSubscriptionData
         public string $notes,
         public ?int $freeTrialDays,
         public ?string $firstDueDate = null,
-        public ?int $installmentCount = null
+        public ?int $installmentCount = null,
+        public ?string $commitmentKind = null,
+        public ?string $trialEndsOn = null,
+        public ?string $renewalReviewOn = null,
+        public ?string $cancellationDeadlineOn = null
     ) {}
 
     public static function fromRequest(SubscriptionRequest $request): self
@@ -38,7 +42,11 @@ class CreateSubscriptionData
             userId: auth()->id(),
             freeTrialDays: $validated['free_trial_days'] ?? null,
             firstDueDate: $validated['first_due_date'] ?? null,
-            installmentCount: $validated['installment_count'] ?? null
+            installmentCount: $validated['installment_count'] ?? null,
+            commitmentKind: $validated['commitment_kind'] ?? null,
+            trialEndsOn: $validated['trial_ends_on'] ?? null,
+            renewalReviewOn: $validated['renewal_review_on'] ?? null,
+            cancellationDeadlineOn: $validated['cancellation_deadline_on'] ?? null
         );
     }
 }
