@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BillingOccurrenceController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\NotificationController;
@@ -17,6 +18,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [MainController::class, 'dashboard'])->name('dashboard');
+
+    Route::get('/notifications/settings', [NotificationController::class, 'settings'])->name('notifications.settings');
+    Route::patch('/notifications/settings', [NotificationController::class, 'updateSettings'])->name('notifications.updateSettings');
+    Route::post('/occurrences/{id}/pay', [BillingOccurrenceController::class, 'pay'])->name('occurrences.pay')->middleware('throttle:30,1');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');

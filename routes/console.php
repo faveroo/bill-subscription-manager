@@ -8,9 +8,11 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('subscriptions:check-expiring')
-        ->everyFiveMinutes()
-        ->withoutOverlapping();
+// Materialize projected occurrences before the reminder pass.
 Schedule::command('app:update-next-billing')
-        ->everyFiveMinutes()
-        ->withoutOverlapping();
+    ->everyFiveMinutes()
+    ->withoutOverlapping(10);
+
+Schedule::command('subscriptions:check-expiring')
+    ->everyFiveMinutes()
+    ->withoutOverlapping(10);

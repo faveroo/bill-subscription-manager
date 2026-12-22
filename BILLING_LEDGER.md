@@ -1,0 +1,48 @@
+# Billing ledger (Sprint 1)
+
+The subscription describes a commitment, not a payment. Recurrence produces
+dated estimates in integer cents; only a signed-in owner's explicit confirmation
+creates a paid occurrence, actual amount and linked verified history entry.
+No bank operation or automatic payment occurs.
+
+- Migration preserves every legacy billing history row. Historical P events
+  without a linked ledger occurrence are `legacy_unverified`; their amounts
+  are excluded from confirmed totals. Activation events never prove payment.
+- Existing subscriptions start at their stored next due date. The last stored
+  billing date supplies the anchor day when available; any earlier historical
+  drift cannot be reconstructed. No prior charges or payment facts are inferred.
+- The first-due date is an explicit anchor. Weekly, monthly, quarterly and
+  annual sequences are anchored to it; shorter months clamp without cumulative
+  drift. Finite counts cap the number of scheduled indices.
+- Price changes revise future unpaid, nonvoid estimates, including those already
+  generated. Due-today, overdue, historical, and confirmed amounts are immutable;
+  the earliest affected index is recorded in the price history. A cadence or legacy date edit is rejected once occurrences exist,
+  pending a future explicit replan flow.
+- The authoritative billing date is the account's reminder timezone (IANA),
+  falling back to the application timezone. Dashboard/date rules and price
+  or cancellation boundary decisions use that civil date; timestamps are not
+  migrated.
+- Dashboard totals are scoped to due dates in the displayed month (not cash
+  received during that month). Older unpaid occurrences remain actionable in
+  the list. Annual estimate uses recorded amounts and projected anchored dues.
+- Pausing/cancelling voids only unconfirmed charges from the cancellation day
+  onward. Prior overdue commitments stay visible and paid facts are preserved.
+  Reactivation restores eligible future voided charges and skips dates that fell
+  in the inactive interval; finite installment indices retain original positions.
+- Generation executes under a subscription row lock, with a unique
+  subscription/index constraint. It is called by the scheduler and as a lazy
+  fallback for dashboard/detail views. A per-call budget of 2,000 indices
+  and bounded new due-date inputs limit catch-up work; ancient malformed legacy
+  schedules require operator review, not guessed charges.
+- Confirmation locks the owned subscription and occurrence in a transaction;
+  retries with identical amounts or omitted amount return the original
+  confirmed result, a divergent amount is refused, and cross-tenant IDs 404.
+
+## Migration and rollback
+
+Back up the complete database before migrating. New tables and columns are
+additive; the old schema and history are not removed or rewritten except for
+setting new anchor fields. Empty ledger migration rollback is supported; once
+financial entries exist, down() refuses to drop them. Recover using an audited
+backup or an explicit export-and-restore procedure. Test migration against the
+target database before deploying. No production migration was run here.

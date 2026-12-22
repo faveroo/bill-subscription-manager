@@ -11,6 +11,7 @@ use App\Http\Requests\SubscriptionRequest;
 use App\Models\BillingHistory;
 use App\Models\Subscription;
 use App\Services\BillingHistoryService;
+use App\Services\BillingLedgerService;
 use App\Services\CheckExpiringSubscriptionService;
 use App\Services\SubscriptionService;
 use Carbon\Carbon;
@@ -38,7 +39,8 @@ class SubscriptionController extends Controller
     {
         return inertia('subscriptions/New', [
             'billingCycles' => BillingCycle::select('id', 'name')->get(),
-            'categories' => Category::select('id', 'name')->get()
+            'categories' => Category::select('id', 'name')->get(),
+            'ledgerToday' => BillingLedgerService::todayFor(Auth::user())->toDateString()
         ]);
     }
 
@@ -61,8 +63,12 @@ class SubscriptionController extends Controller
             return redirect()->back()->with('error', 'Erro ao visualizar assinatura');
         }
 
-        $total_paid = $subscription->billingHistories()->where('type', 'A')->sum('amount');
-        $subscription->total_paid = $total_paid;
+        $today = BillingLedgerService::todayFor($user);
+        app(BillingLedgerService::class)->generateThrough($subscription, $today->endOfMonth());
+        $subscription->refresh();
+        $subscription->total_paid = $subscription->occurrences()->whereNotNull('paid_at')->sum('paid_amount_cents') / 100;
+        $occurrences = $subscription->occurrences()->whereNull('voided_at')->with('subscription')->orderBy('due_date')->get()
+            ->map(fn ($occurrence) => $occurrence->payload($today));
 
         if (!$subscription) {
             return redirect()
@@ -71,7 +77,10 @@ class SubscriptionController extends Controller
         }
 
         return inertia('subscriptions/Subscription', [
-            'subscription' => $subscription
+            'subscription' => $subscription,
+            'occurrences' => $occurrences,
+            'ledgerToday' => $today->toDateString(),
+            'priceHistory' => $subscription->priceHistory()->orderBy('id')->get(),
         ]);
     }
 
@@ -109,7 +118,7 @@ class SubscriptionController extends Controller
             return redirect()->back()->withErrors(['error' => 'Assinatura não encontrada']);
         }
 
-        $this->service->toggle($subscription);
+        $subscription = $this->service->toggle($subscription);
 
         return redirect()->back()->with(
             'success',

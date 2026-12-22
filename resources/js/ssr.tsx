@@ -8,7 +8,7 @@ createServer((page) =>
     createInertiaApp({
         page,
         render: renderToString,
-        title: (title) => (title ? `${title}` : 'Bill Subscription Manager'),
+        title: (title) => (title ? `${title}` : 'Vencilo'),
         resolve: (name) =>
             resolvePageComponent(
                 `./pages/${name}.tsx`,
