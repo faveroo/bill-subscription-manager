@@ -84,7 +84,7 @@ export default function SubscriptionInfo() {
 
         if (
             !confirm(
-                `Tem certeza que deseja ${nextActionLabel} esta assinatura?`,
+                `Tem certeza que deseja ${nextActionLabel} este compromisso?`,
             )
         ) {
             return;
@@ -95,7 +95,7 @@ export default function SubscriptionInfo() {
 
     return (
         <>
-            <Head title={`Assinatura • ${subscription.name}`} />
+            <Head title={`Compromisso • ${subscription.name}`} />
 
             <div className="w-full mx-auto max-w-4xl space-y-4">
                 <div className="flex items-center justify-between gap-3">
@@ -203,8 +203,8 @@ export default function SubscriptionInfo() {
                                 className={`rounded border cursor-pointer px-4 py-2 text-sm text-white transition-colors ${subscription.is_active ? 'hover:bg-red-700 hover:border-red-700 border-zinc-600' : 'hover:bg-green-700 border-green-700'}`}
                             >
                                 {subscription.is_active
-                                    ? 'Inativar assinatura'
-                                    : 'Ativar assinatura'}
+                                    ? 'Inativar compromisso'
+                                    : 'Ativar compromisso'}
                             </button>
                         </div>
                     </div>

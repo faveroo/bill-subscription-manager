@@ -6,7 +6,7 @@ function formatDate(date: Date) {
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 }
 
-const labels = { payable: 'Prevista', paid: 'Pagamento registrado', subscription: 'Assinatura' };
+const labels = { payable: 'Prevista', paid: 'Pagamento registrado', subscription: 'Compromisso' };
 
 export default function MyCalendar({ events, initialDate = new Date() }: { events: Record<string, Evento[]>; initialDate?: Date }) {
     const [date, setDate] = useState(initialDate);

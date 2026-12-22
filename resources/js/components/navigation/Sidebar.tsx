@@ -41,7 +41,7 @@ const iconsByHref: Record<string, ReactNode> = {
     </Icon>
   ),
   "/subscriptions": (
-    <Icon title="Assinaturas">
+    <Icon title="Compromissos">
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="M3 10h18" />
       <path d="M7 15h4" />
@@ -78,7 +78,7 @@ const iconsByHref: Record<string, ReactNode> = {
 
 const labelsByHref: Record<string, string> = {
   "/dashboard": "Dashboard",
-  "/subscriptions": "Assinaturas",
+  "/subscriptions": "Compromissos",
   "/imports": "Importar e exportar",
   "/history": "Histórico",
   "/reports": "Relatórios",
@@ -95,7 +95,7 @@ export default function Sidebar({ isMobileOpen, onClose }: SidebarProps) {
 
   const items: SidebarItem[] = [
     { label: "Dashboard", href: "/dashboard" },
-    { label: "Assinaturas", href: "/subscriptions" },
+    { label: "Compromissos", href: "/subscriptions" },
     { label: "Histórico", href: "/history" },
     { label: "Importar e exportar", href: "/imports" },
     { label: "Relatórios", href: "/reports" },

@@ -39,11 +39,11 @@ export default function NewSubscription({ billingCycles, categories, ledgerToday
 
     return (
         <>
-            <Head title="Nova assinatura" />
+            <Head title="Novo compromisso" />
             <div className="mx-auto max-w-3xl space-y-5">
-                <Link className="text-sm text-emerald-200 hover:underline" href="/subscriptions">Voltar às assinaturas</Link>
+                <Link className="text-sm text-emerald-200 hover:underline" href="/subscriptions">Voltar aos compromissos</Link>
                 <header>
-                    <h1 className="text-3xl font-semibold tracking-tight text-white">Nova assinatura</h1>
+                    <h1 className="text-3xl font-semibold tracking-tight text-white">Novo compromisso</h1>
                     <p className="mt-2 text-sm text-zinc-400">Quatro dados para começar. Os detalhes podem ser preenchidos depois.</p>
                 </header>
                 <form onSubmit={handleSubmit} className="ledger-panel space-y-6 p-4 sm:p-7">
@@ -102,7 +102,7 @@ export default function NewSubscription({ billingCycles, categories, ledgerToday
                     {Object.keys(errors).length > 0 && <p role="alert" className="text-sm text-rose-200">Revise os campos indicados, inclusive nos detalhes opcionais.</p>}
                     <div className="flex flex-wrap justify-end gap-2 border-t border-white/10 pt-5">
                         <Link className="ledger-secondary" href="/subscriptions">Cancelar</Link>
-                        <button type="submit" className="ledger-primary" disabled={processing}>{processing ? 'Salvando…' : 'Criar assinatura'}</button>
+                        <button type="submit" className="ledger-primary" disabled={processing}>{processing ? 'Salvando…' : 'Criar compromisso'}</button>
                     </div>
                 </form>
             </div>
