@@ -145,10 +145,10 @@ export function parseOfx(source: string): ParsedTransactions {
     if (/<!\s*(?:DOCTYPE|ENTITY)|<!\[CDATA\[|<\s*script\b/i.test(text)) throw new Error('OFX incompatível: entidades externas, DTD, CDATA e scripts não são permitidos.');
     if ((text.match(/<OFX>/gi) ?? []).length !== 1 || (text.match(/<\/OFX>/gi) ?? []).length !== 1) throw new Error('OFX inválido: arquivo incompleto.');
     const statements = [...text.matchAll(/<BANKTRANLIST>([\s\S]*?)<\/BANKTRANLIST>/gi)];
-    if (statements.length !== 1) throw new Error('Importe um OFX com apenas um extrato de transações.');
+    if (statements.length !== 1 || (text.match(/<BANKTRANLIST\b/gi) ?? []).length !== 1 || (text.match(/<\/BANKTRANLIST>/gi) ?? []).length !== 1) throw new Error('Importe um OFX com apenas um extrato de transações.');
     const body = statements[0][1];
     const matches = [...body.matchAll(/<STMTTRN>([\s\S]*?)<\/STMTTRN>/gi)];
-    if (!matches.length || matches.length !== (body.match(/<STMTTRN>/gi) ?? []).length || matches.length !== (body.match(/<\/STMTTRN>/gi) ?? []).length) throw new Error('OFX inválido: transações incompletas.');
+    if (!matches.length || matches.length !== (body.match(/<STMTTRN\b/gi) ?? []).length || matches.length !== (body.match(/<\/STMTTRN>/gi) ?? []).length) throw new Error('OFX inválido: transações incompletas.');
     if (matches.length > MAX_ROWS) throw new Error('Limite de 1.000 transações por arquivo.');
     const result: ParsedTransactions = { transactions: [], issues: [], ignored: 0 };
     matches.forEach((match, index) => {

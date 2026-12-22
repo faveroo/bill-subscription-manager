@@ -1,22 +1,18 @@
 import { Head, Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { canonicalBatch, type ImportRow, type ImportBatch as Batch } from '@/lib/imports/batch';
 import MainLayout from '../../layouts/MainLayout';
 import { candidatesFromTransactions, dateIso, MAX_BYTES, parseAmount, parseCsv, parseOfx, type Candidate, type ParsedTransactions } from '@/lib/imports/transactions';
 
 type Cycle = { id: number; name: string };
-type Props = { billingCycles: Cycle[]; minDueDate: string; maxDueDate: string };
+type Props = { billingCycles: Cycle[]; minDueDate: string; maxDueDate: string; ledgerToday: string };
 type Draft = Candidate & { selected: boolean; amount: string; cycleId: string };
-type ImportRow = { name: string; amount_cents: number; billing_cycle_id: number; first_due_date: string };
-type Batch = { batch_id: string; rows: ImportRow[] };
 type Result = { imported_count: number; subscription_ids: number[]; replayed: boolean };
 const MAX_BATCH = 100;
 const PAGE_SIZE = 20;
 const field = 'h-11 w-full rounded-lg border border-white/10 bg-zinc-800 px-3 text-sm text-white';
 
-function uuid() {
-    return crypto.randomUUID();
-}
 function amountString(cents: number) {
     return (cents / 100).toFixed(2).replace('.', ',');
 }
@@ -24,7 +20,7 @@ function labelDate(date: string) {
     return date.split('-').reverse().join('/');
 }
 
-export default function Imports({ billingCycles, minDueDate, maxDueDate }: Props) {
+export default function Imports({ billingCycles, minDueDate, maxDueDate, ledgerToday }: Props) {
     const [sign, setSign] = useState<'positive' | 'negative'>('negative');
     const [drafts, setDrafts] = useState<Draft[]>([]);
     const [stats, setStats] = useState<Pick<ParsedTransactions, 'issues' | 'ignored'> & { count: number } | null>(null);
@@ -33,13 +29,22 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate }: Props
     const [success, setSuccess] = useState<Result | null>(null);
     const [busy, setBusy] = useState(false);
     const [pendingBatch, setPendingBatch] = useState<Batch | null>(null);
+    const [pastApproved, setPastApproved] = useState(false);
+    const [conflict, setConflict] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
     const selected = drafts.filter((draft) => draft.selected);
     const locked = busy || pendingBatch !== null;
+    const includesPast = selected.some((draft) => draft.first_due_date && draft.first_due_date < ledgerToday);
+    useEffect(() => {
+        if (!pendingBatch) return;
+        const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [pendingBatch]);
 
     function clear() {
         if (locked) return;
-        setDrafts([]); setStats(null); setError(''); setSuccess(null); setPage(0);
+        setDrafts([]); setStats(null); setError(''); setSuccess(null); setPage(0); setPastApproved(false); setConflict(false);
         if (inputRef.current) inputRef.current.value = '';
     }
 
@@ -56,6 +61,7 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate }: Props
             setStats({ count: parsed.transactions.length, ignored: parsed.ignored, issues: parsed.issues });
             setDrafts(candidatesFromTransactions(parsed.transactions).map((candidate) => ({
                 ...candidate, selected: false, amount: amountString(candidate.amount_cents),
+                first_due_date: candidate.first_due_date && candidate.first_due_date >= ledgerToday ? candidate.first_due_date : '',
                 cycleId: String(billingCycles.find((cycle) => cycle.name === candidate.cycle)?.id ?? ''),
             })));
         } catch (caught) {
@@ -69,11 +75,12 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate }: Props
     function update(id: string, values: Partial<Draft>) {
         if (locked) return;
         setDrafts((previous) => previous.map((draft) => draft.id === id ? { ...draft, ...values } : draft));
-        setError('');
+        setError(''); setPastApproved(false);
     }
 
     function validatedRows(): ImportRow[] | null {
         if (!selected.length || selected.length > MAX_BATCH) { setError('Selecione de 1 a 100 compromissos para importar.'); return null; }
+        if (includesPast && !pastApproved) { setError('Confirme que deseja cadastrar vencimentos anteriores, que ficarão sem confirmação de pagamento.'); return null; }
         const rows: ImportRow[] = [];
         for (const draft of selected) {
             const name = draft.name.trim();
@@ -90,7 +97,7 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate }: Props
     }
 
     async function send(batch: Batch) {
-        setPendingBatch(batch); setBusy(true); setError('');
+        setPendingBatch(batch); setBusy(true); setError(''); setConflict(false);
         try {
             const response = await fetch('/imports', {
                 method: 'POST', credentials: 'same-origin',
@@ -103,6 +110,7 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate }: Props
                 return;
             }
             if (response.status === 409) {
+                setConflict(true);
                 setError('O identificador deste lote já está associado a dados diferentes. O envio não foi repetido. Verifique suas assinaturas antes de começar outro lote.');
                 return;
             }
@@ -118,10 +126,12 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate }: Props
         } finally { setBusy(false); }
     }
 
-    function confirm() {
+    async function confirm() {
         if (locked) return;
         const rows = validatedRows();
-        if (rows) void send({ batch_id: uuid(), rows });
+        if (!rows) return;
+        setBusy(true);
+        try { await send(await canonicalBatch(rows)); } catch (caught) { setError(caught instanceof Error ? caught.message : 'Não foi possível identificar o lote.'); } finally { setBusy(false); }
     }
 
     const visible = drafts.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
@@ -151,7 +161,7 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate }: Props
                     </details>
                 </section>
                 {stats && <section className="ledger-panel space-y-5 p-5 sm:p-7">
-                    <div><h2 className="text-xl font-semibold">2. Revisar e selecionar</h2><p className="mt-1 text-sm text-zinc-400">Sugestões baseadas em nome normalizado, valor exato e intervalo observado. Nenhuma é escolhida automaticamente.</p></div>
+                    <div><h2 className="text-xl font-semibold">2. Revisar e selecionar</h2><p className="mt-1 text-sm text-zinc-400">Sugestões baseadas em nome normalizado, valor exato e intervalo observado. Nenhuma é escolhida automaticamente. Sugestões vencidas ficam sem data para revisão. Reimportações com a mesma seleção são reconhecidas; se alterar os dados, confira os compromissos já existentes para evitar duplicatas.</p></div>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                         {[['Despesas lidas', stats.count], ['Ignoradas (sinal)', stats.ignored], ['Inválidas', stats.issues.length], ['Sugestões / registros', drafts.length]].map(([title, count]) => <div key={title} className="rounded-lg border border-white/10 p-3"><p className="text-xs text-zinc-400">{title}</p><p className="ledger-amount mt-2 text-2xl font-semibold">{count}</p></div>)}
                     </div>
@@ -171,12 +181,13 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate }: Props
                         </li>)}
                     </ul>
                     {drafts.length > PAGE_SIZE && <nav aria-label="Paginação da revisão" className="flex flex-wrap items-center justify-between gap-2"><button className="ledger-secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</button><span className="text-sm text-zinc-400">Página {page + 1} de {Math.ceil(drafts.length / PAGE_SIZE)}</span><button className="ledger-secondary" disabled={(page + 1) * PAGE_SIZE >= drafts.length} onClick={() => setPage(page + 1)}>Próxima</button></nav>}
+                    {includesPast && <label className="flex items-start gap-3 rounded-lg border border-amber-500/20 p-3 text-sm text-amber-200"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={pastApproved} disabled={locked} onChange={(event) => setPastApproved(event.target.checked)} /> Confirmo que os vencimentos anteriores ficarão registrados como vencidos sem confirmação, não como pagamentos.</label>}
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
                         <p className="text-sm text-zinc-300" role="status">{selected.length} selecionado(s) de até {MAX_BATCH}. Nenhum pagamento será marcado.</p>
-                        <button className="ledger-primary" disabled={locked || selected.length === 0} type="button" onClick={confirm}>Confirmar importação ({selected.length})</button>
+                        <button className="ledger-primary" disabled={locked || selected.length === 0 || (includesPast && !pastApproved)} type="button" onClick={confirm}>Confirmar importação ({selected.length})</button>
                     </div>
                 </section>}
-                {error && <div className="ledger-panel p-4" role="alert"><p className="text-sm text-rose-200">{error}</p>{pendingBatch && <button type="button" className="ledger-secondary mt-3" disabled={busy} onClick={() => void send(pendingBatch)}>Tentar novamente com o mesmo lote</button>}</div>}
+                {error && <div className="ledger-panel p-4" role="alert"><p className="text-sm text-rose-200">{error}</p>{pendingBatch && !conflict && <button type="button" className="ledger-secondary mt-3" disabled={busy} onClick={() => void send(pendingBatch)}>Tentar novamente com o mesmo lote</button>}{pendingBatch && conflict && <div className="mt-3 flex flex-wrap gap-2"><a href="/subscriptions" target="_blank" rel="noopener noreferrer" className="ledger-secondary">Verificar assinaturas existentes</a><button type="button" className="ledger-secondary" onClick={() => { if (window.confirm('Você já verificou os compromissos existentes? Esta ação descarta a revisão local sem criar nada.')) { setPendingBatch(null); setConflict(false); setDrafts([]); setStats(null); setError(''); } }}>Descartar revisão local</button></div>}</div>}
                 {success && <section className="ledger-panel space-y-3 p-5" role="status"><h2 className="text-xl font-semibold text-emerald-200">Importação concluída</h2><p className="text-sm">{success.imported_count} compromisso(s) cadastrado(s). {success.replayed ? 'O lote já havia sido processado; nenhum registro duplicado foi criado.' : 'Nenhum pagamento foi confirmado.'}</p><Link href="/subscriptions" className="ledger-primary">Ver assinaturas</Link></section>}
                 <section className="ledger-panel flex flex-wrap items-center justify-between gap-3 p-5"><div><h2 className="font-semibold">Exportar meus dados</h2><p className="mt-1 text-sm text-zinc-400">Registros previstos e confirmados, identificados por origem e situação.</p></div><div className="flex flex-wrap gap-2"><a href="/exports/ledger?format=csv" className="ledger-secondary">Baixar CSV</a><a href="/exports/ledger?format=json" className="ledger-secondary">Baixar JSON</a></div></section>
             </div>
