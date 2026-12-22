@@ -18,6 +18,7 @@ class CheckExpiringSubscriptionService
         'renewal_review' => 'renewal_review_on',
         'cancellation_deadline' => 'cancellation_deadline_on',
     ];
+
     public static function handle(array $daysBefore = [7, 3, 1, 0]): void
     {
         $daysBefore = array_values(array_unique(array_filter(
