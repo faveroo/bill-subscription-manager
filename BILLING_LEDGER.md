@@ -60,3 +60,20 @@ anything, create a payment or contact a provider. The decision list shows active
 commitments with dates overdue or within 30 days, at most the earliest 100
 decisions with a truncation flag. A past date stays visible until changed or
 cleared by its owner or the commitment is inactive.
+
+## Reports
+
+Reports are read-only, scoped to the owner's civil dates, and aggregate exact
+integer cents. Current/previous are calendar months; rolling 30/90/365 days
+include today as the last day. Expected due amounts are based on each
+occurrence's recorded amount or the current estimate for missing projected
+occurrences. Confirmed amounts are the actual explicit payments attributable
+to those due dates, irrespective of payment timestamp; these are not cash-flow
+or bank reconciliation reports. Pending and overdue totals include estimates;
+`projected_cents` identifies the subset not stored as occurrences. No historical
+unverified payment contributes to confirmed amounts. The output includes the
+top 200 rows by due amount, while totals cover all owner commitments; truncation
+is indicated. Computation uses grouped SQL sums in 200-commitment chunks and
+jumps missing recurrence calculations near the requested date window rather
+than generating years of history. At most 60 candidate recurrence indices per
+commitment are inspected for a report; no occurrence is written by report GET.
