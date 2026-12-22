@@ -84,3 +84,34 @@ cannot bypass import's owner-scoped concurrency boundary. This does not impose a
 global uniqueness rule on deliberately repeated commitments. True row locking
 needs integration verification on PostgreSQL; SQLite tests exercise functional
 behavior and transaction boundaries, not PostgreSQL concurrent locks.
+
+## Reviewed import reversal
+
+A confirmed import stores an owner-scoped receipt and a digest per commitment
+of its initial editable fields, provenance and financial history. Manual
+updates/toggles advance a revision counter, including changes later restored;
+scheduler-generated unpaid estimates alone do not block reversal. Legacy
+receipts without original proof cannot be automatically reversed.
+
+The owner explicitly confirms the entire batch. Under a single transaction,
+the server locks the receipt's sorted owner-scoped commitments, then the owner,
+and re-reads the receipt. This is consistent with reminder lock order and
+serializes import/replay; payment and edit operations lock commitments first.
+If any commitment is missing, inactive, modified, paid, has changed history,
+or otherwise fails its initial digest, every item remains untouched.
+
+A successful reversal marks the commitments inactive, voids only unconfirmed
+occurrence records (including overdue estimates), creates a cancellation
+history event, and marks the receipt reversed. No row, payment history or receipt
+is deleted, and no real-world subscription cancellation/refund occurs. Retrying
+the same reversal returns its existing result; replaying the original batch or
+same fingerprint cannot recreate the imports. Reversed commitments cannot be
+edited or reactivated through ordinary controls. A distinct restore workflow
+would require explicit policy in a future release.
+
+The recent import list contains at most 50 owner receipts. A requestable
+reversal is not an assertion that its integrity check will pass; the live check
+runs under locks when the user confirms. Migration rollback refuses to drop
+any recorded reversal proof; use an audited database backup. Local SQLite
+tests cover complete mutation, replay and rollback behavior, not true
+PostgreSQL concurrency.

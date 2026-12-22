@@ -7,6 +7,7 @@ use App\Models\BillingCycle;
 use App\Models\User;
 use App\Services\BillingLedgerService;
 use App\Services\SubscriptionService;
+use App\Services\ImportReversalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,19 @@ class ReviewedImportController extends Controller
             'minDueDate' => $today->subYears(5)->toDateString(),
             'maxDueDate' => $today->addYears(10)->toDateString(),
             'billingCycles' => BillingCycle::query()->whereIn('name', self::CYCLES)->orderBy('id')->get(['id', 'name']),
+            'importBatches' => app(ImportReversalService::class)->recent($request->user()),
         ]);
+    }
+
+    public function reverse(Request $request, string $batchId, ImportReversalService $reversal): JsonResponse
+    {
+        abort_unless($request->isJson(), 415);
+        $input = $request->json()->all();
+        if (array_keys($input) !== ['confirm'] || $input['confirm'] !== true || $request->allFiles() !== []) {
+            throw ValidationException::withMessages(['confirm' => 'Confirme explicitamente a reversão do lote.']);
+        }
+
+        return $reversal->reverse($request->user(), strtolower($batchId));
     }
 
     public function store(Request $request, SubscriptionService $subscriptions): JsonResponse
@@ -73,6 +86,9 @@ class ReviewedImportController extends Controller
             $receipt = DB::table('reviewed_imports')->where('user_id', $userId)->where('batch_id', $batchId)->first();
 
             if ($receipt) {
+                if ($receipt->reversed_at !== null) {
+                    return response()->json(['message' => 'Este lote foi revertido e não pode ser repetido.', 'status' => 'reversed'], 409);
+                }
                 if (! hash_equals($receipt->fingerprint, $fingerprint)) {
                     return response()->json(['message' => 'Este identificador já pertence a outro lote.'], 409);
                 }
@@ -83,6 +99,9 @@ class ReviewedImportController extends Controller
             }
             $sameReview = DB::table('reviewed_imports')->where('user_id', $userId)->where('fingerprint', $fingerprint)->first();
             if ($sameReview) {
+                if ($sameReview->reversed_at !== null) {
+                    return response()->json(['message' => 'Este lote foi revertido e não pode ser repetido.', 'status' => 'reversed'], 409);
+                }
                 $ids = json_decode($sameReview->subscription_ids, true, flags: JSON_THROW_ON_ERROR);
                 return response()->json(['imported_count' => count($ids), 'subscription_ids' => $ids, 'replayed' => true]);
             }
@@ -108,6 +127,7 @@ class ReviewedImportController extends Controller
             }
 
             $ids = [];
+            $hashes = [];
             foreach ($rows as $row) {
                 $subscription = $subscriptions->create(new CreateSubscriptionData(
                     name: $row['name'],
@@ -125,12 +145,14 @@ class ReviewedImportController extends Controller
                 ));
                 $subscription->forceFill(['source' => 'reviewed_import'])->saveQuietly();
                 $ids[] = $subscription->id;
+                $hashes[(string) $subscription->id] = app(ImportReversalService::class)->snapshot($subscription);
             }
             DB::table('reviewed_imports')->insert([
                 'user_id' => $userId,
                 'batch_id' => $batchId,
                 'fingerprint' => $fingerprint,
                 'subscription_ids' => json_encode($ids, JSON_THROW_ON_ERROR),
+                'snapshot_hashes' => json_encode((object) $hashes, JSON_THROW_ON_ERROR),
                 'created_at' => now(),
             ]);
 

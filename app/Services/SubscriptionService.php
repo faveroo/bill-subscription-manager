@@ -66,6 +66,9 @@ class SubscriptionService
     {
         return DB::transaction(function () use ($subscription, $data) {
             $subscription = Subscription::query()->lockForUpdate()->findOrFail($subscription->id);
+            if ($subscription->import_reversed_at) {
+                throw ValidationException::withMessages(['name' => 'Este compromisso pertence a um lote revertido.']);
+            }
             $generated = $subscription->occurrences()->exists();
             $scheduleChanged = ($data->billingCycleId !== null && $data->billingCycleId !== $subscription->billing_cycle_id)
                 || ($data->lastBilling !== null && $data->lastBilling !== $subscription->last_billing?->toDateString());
@@ -124,6 +127,7 @@ class SubscriptionService
                 $subscription->first_due_date = null;
                 $subscription->anchor_day = $subscription->last_billing?->day;
             }
+            $subscription->manual_revision = $subscription->manual_revision + 1;
             $subscription->save();
             if ($scheduleChanged) {
                 $subscription->first_due_date = $subscription->next_billing_date?->toDateString();
@@ -153,6 +157,9 @@ class SubscriptionService
     {
         return DB::transaction(function () use ($subscription) {
             $subscription = Subscription::query()->lockForUpdate()->findOrFail($subscription->id);
+            if ($subscription->import_reversed_at) {
+                throw ValidationException::withMessages(['error' => 'Um compromisso de lote revertido não pode ser reativado.']);
+            }
             if ($subscription->is_active) {
                 $subscription->occurrences()->whereNull('paid_at')->where('due_date', '>=', BillingLedgerService::todayFor($subscription->user)->toDateString())
                     ->whereNull('voided_at')->update(['voided_at' => now()]);
@@ -161,6 +168,7 @@ class SubscriptionService
                 $subscription->occurrences()->whereNull('paid_at')->where('due_date', '>=', BillingLedgerService::todayFor($subscription->user)->toDateString())
                     ->whereNotNull('voided_at')->update(['voided_at' => null, 'amount_cents' => BillingLedgerService::cents((string) $subscription->price)]);
             }
+            $subscription->manual_revision = $subscription->manual_revision + 1;
             $subscription->update([
                 'is_active' => !$subscription->is_active,
                 'inactivated_at' => !$subscription->is_active ? null : now()

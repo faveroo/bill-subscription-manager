@@ -47,6 +47,8 @@ class Subscription extends Model
             'first_due_date' => 'immutable_date:Y-m-d',
             'anchor_day' => 'integer',
             'installment_count' => 'integer',
+            'manual_revision' => 'integer',
+            'import_reversed_at' => 'immutable_datetime',
             'ledger_resume_on' => 'immutable_date:Y-m-d',
             'trial_ends_on' => 'immutable_date:Y-m-d',
             'renewal_review_on' => 'immutable_date:Y-m-d',
