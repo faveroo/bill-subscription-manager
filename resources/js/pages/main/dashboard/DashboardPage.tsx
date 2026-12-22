@@ -31,9 +31,9 @@ export default function DashboardPage() {
             </header>
             <section aria-label="Resumo das assinaturas" className="ledger-panel ledger-summary">
                 <div className="p-5 sm:p-6">
-                    <p className="text-sm font-medium text-zinc-300">Total mensal</p>
+                    <p className="text-sm font-medium text-zinc-300">Cobranças ativas</p>
                     <p className="ledger-amount mt-3 text-3xl font-semibold text-white sm:text-4xl">{money.format(props.valueOfSubscriptions ?? 0)}</p>
-                    <p className="mt-2 text-xs text-zinc-300">Somatório atual das assinaturas</p>
+                    <p className="mt-2 text-xs text-zinc-300">Soma dos valores por ciclo</p>
                 </div>
                 <div className="p-5 sm:p-6">
                     <p className="text-sm font-medium text-zinc-400">Assinaturas ativas</p>
@@ -41,9 +41,9 @@ export default function DashboardPage() {
                     <Link href="/subscriptions" className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-200 hover:underline">Ver assinaturas <IconArrowRight className="h-3.5 w-3.5" /></Link>
                 </div>
                 <div className="p-5 sm:p-6">
-                    <p className="text-sm font-medium text-zinc-400">Total anual</p>
+                    <p className="text-sm font-medium text-zinc-400">Projeção anual</p>
                     <p className="ledger-amount mt-3 text-2xl font-semibold text-white sm:text-3xl">{money.format(props.totalAnnually ?? 0)}</p>
-                    <p className="mt-2 text-xs text-zinc-400">Total gasto no ano</p>
+                    <p className="mt-2 text-xs text-zinc-400">Estimativa de cobranças do ano</p>
                 </div>
             </section>
             <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
