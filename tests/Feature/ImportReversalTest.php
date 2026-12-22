@@ -60,6 +60,7 @@ test('explicit reversal preserves all imported rows and history, voids forecasts
         ->where('importBatches.0.status', 'reversed')->where('importBatches.0.can_reverse', false));
     $sub = $owner->subscriptions()->firstOrFail();
     $this->patch(route('subscriptions.toggleActive', $sub->id))->assertSessionHasErrors('error');
+    $this->get(route('subscriptions.edit', $sub->id))->assertRedirect(route('subscriptions.show', $sub->id));
     expect($sub->refresh()->is_active)->toBeFalse();
 });
 

@@ -10,7 +10,7 @@ O Vencilo ajuda a distinguir o que está previsto, vencido sem confirmação e e
 - Agenda, painel de vencimentos e confirmação manual do valor realmente pago.
 - Histórico de preços e cobranças: registros antigos automáticos permanecem identificados como não verificados.
 - Tipos de compromisso, prazos de decisão e lembretes internos opcionais com fuso horário por conta.
-- Relatórios de estimativas e pagamentos confirmados; importação CSV/OFX revisada localmente e exportação CSV/JSON.
+- Relatórios de estimativas e pagamentos confirmados; importação CSV/OFX revisada localmente, reversão segura de lotes intactos e exportação CSV/JSON.
 - Interface responsiva em português, com identidade visual documentada em [DESIGN.md](DESIGN.md).
 
 ## Executar localmente
