@@ -15,10 +15,6 @@ export default function RegisterForm() {
         post('/register');
     }
 
-    return () => {
-            window.clearTimeout(timeoutId);
-        };
-    }, [hasErrors, errorKey, clearErrors]);
 
     return (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full">
