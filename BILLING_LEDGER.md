@@ -46,3 +46,17 @@ setting new anchor fields. Empty ledger migration rollback is supported; once
 financial entries exist, down() refuses to drop them. Recover using an audited
 backup or an explicit export-and-restore procedure. Test migration against the
 target database before deploying. No production migration was run here.
+
+## Commitment metadata and decisions
+
+Kinds are fixed recurring, variable recurring (the scheduled price is an estimate;
+confirm actual cents manually), installment (1–600 scheduled indexes), and
+contract. Existing finite schedules become installment; other existing
+commitments default to fixed, without inferring contract or variable semantics.
+
+Trial end, renewal review and cancellation-notice deadline are independent
+optional, explicitly entered civil dates. They don't change a due date, cancel
+anything, create a payment or contact a provider. The decision list shows active
+commitments with dates overdue or within 30 days, at most the earliest 100
+decisions with a truncation flag. A past date stays visible until changed or
+cleared by its owner or the commitment is inactive.

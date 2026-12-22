@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use App\Services\BillingLedgerService;
+use App\Enums\CommitmentKind;
+use Illuminate\Validation\Rule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
@@ -23,7 +25,12 @@ class SubscriptionRequest extends FormRequest
             'price' => ['required', 'regex:/^\d{1,6}(?:\.\d{1,2})?$/D'],
             'last_billing' => ['required_without:first_due_date', 'nullable', 'date_format:Y-m-d', 'before_or_equal:'.$today->toDateString(), 'after_or_equal:'.$today->subYears(5)->toDateString()],
             'first_due_date' => ['required_without:last_billing', 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.$today->subYears(5)->toDateString(), 'before_or_equal:'.$today->addYears(10)->toDateString()],
-            'installment_count' => ['nullable', 'integer', 'min:1', 'max:600'],
+            'commitment_kind' => ['nullable', Rule::enum(CommitmentKind::class)],
+            'installment_count' => ['nullable', 'integer', 'min:1', 'max:600', 'required_if:commitment_kind,installment',
+                Rule::prohibitedIf(fn () => $this->filled('commitment_kind') && $this->input('commitment_kind') !== CommitmentKind::Installment->value)],
+            'trial_ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$today->subYears(5)->toDateString(), 'before_or_equal:'.$today->addYears(10)->toDateString()],
+            'renewal_review_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$today->subYears(5)->toDateString(), 'before_or_equal:'.$today->addYears(10)->toDateString()],
+            'cancellation_deadline_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$today->subYears(5)->toDateString(), 'before_or_equal:'.$today->addYears(10)->toDateString()],
             'billing_cycle_id' => ['required', 'exists:billing_cycles,id'],
             'category_id' => ['nullable', 'exists:categories,id'],
             'service_url' => ['nullable', 'string', 'max:255'],
