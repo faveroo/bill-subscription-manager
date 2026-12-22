@@ -59,7 +59,7 @@ export default function SubscriptionCard({
     return (
         <li
             className={cn(
-                'rounded-xl border border-white/10 bg-zinc-900/35 p-4 shadow-sm shadow-black/30 ring-1 ring-white/5 transition-colors hover:bg-zinc-900/45',
+                'ledger-panel p-5 transition-colors hover:border-zinc-500',
                 className,
             )}
         >
@@ -73,7 +73,7 @@ export default function SubscriptionCard({
                     </Link>
 
                     <div className="mt-2 flex items-baseline gap-2">
-                        <p className="text-lg font-semibold text-white">
+                        <p className="ledger-amount text-2xl font-semibold text-white">
                             {priceLabel}
                         </p>
                         {subscription.billing_cycle?.name ? (
@@ -96,7 +96,7 @@ export default function SubscriptionCard({
                 </div>
 
                 {icon ? (
-                    <div className="shrink-0 rounded-lg bg-white/5 p-3 text-zinc-200 ring-1 ring-white/10">
+                    <div className="shrink-0 rounded-lg bg-zinc-800 p-3 text-zinc-200">
                         {icon}
                     </div>
                 ) : null}

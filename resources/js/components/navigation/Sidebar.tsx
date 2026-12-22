@@ -98,10 +98,11 @@ export default function Sidebar({ isMobileOpen, onClose }: SidebarProps) {
   const navContent = (isMobile: boolean) => (
     <>
       {/* Logo */}
-      <div className="h-16 flex items-center justify-center px-4 border-b border-white/10">
-        <span className="text-xl font-bold text-white">
-          <Link href="/dashboard" onClick={isMobile ? onClose : undefined}>
-            {!isMobile && !open ? "$" : "SubManager"}
+      <div className="h-20 flex items-center justify-between px-4 border-b border-white/10">
+        <span className="text-lg font-semibold tracking-tight text-white">
+          <Link className="flex items-center gap-2.5" href="/dashboard" onClick={isMobile ? onClose : undefined}>
+            <span className="ledger-brandmark"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
+            {(isMobile || open) && <span>SubManager</span>}
           </Link>
         </span>
         {isMobile && (
@@ -118,22 +119,24 @@ export default function Sidebar({ isMobileOpen, onClose }: SidebarProps) {
       </div>
 
       {/* Menu */}
-      <nav className="flex-1 p-4 gap-2 flex flex-col">
+      <nav className="flex-1 p-3 gap-1 flex flex-col">
         {items.map((item) => (
           <Link
             href={item.href}
             key={item.href}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            className="ledger-nav-link"
             onClick={() => {
               setPendingUrl(item.href);
               if (isMobile) onClose();
             }}
           >
-            <div className={`flex items-center gap-4 px-3 py-3 rounded-xl cursor-pointer hover:bg-zinc-500 transition-colors ${isActive(item.href) ? "bg-zinc-700" : ""}`}>
+            <div className={`flex w-full items-center gap-3`}>
               <span className={`grid place-items-center ${!isMobile && !open ? "w-full" : ""}`}>
                 {iconsByHref[item.href]}
               </span>
               {(isMobile || open) && (
-                <span className="text-sm font-medium text-white">
+                <span className="text-sm font-medium">
                   {labelsByHref[item.href]}
                 </span>
               )}
@@ -158,7 +161,7 @@ export default function Sidebar({ isMobileOpen, onClose }: SidebarProps) {
     <>
       {/* ── Desktop Sidebar ── */}
       <aside
-        className={`hidden md:flex h-screen bg-zinc-600 border-r border-white/10 transition-all duration-300 flex-col ${open ? "w-56" : "w-20"}`}
+        className={`hidden md:flex h-dvh bg-zinc-950 border-r border-white/10 transition-all duration-300 flex-col ${open ? "w-60" : "w-20"}`}
       >
         {navContent(false)}
       </aside>
@@ -173,7 +176,7 @@ export default function Sidebar({ isMobileOpen, onClose }: SidebarProps) {
             aria-hidden="true"
           />
           {/* Drawer Panel */}
-          <aside className="relative z-10 flex flex-col w-72 max-w-[80vw] h-full bg-zinc-800 shadow-2xl">
+          <aside className="relative z-10 flex flex-col w-72 max-w-[80vw] h-full bg-zinc-950 shadow-2xl">
             {navContent(true)}
           </aside>
         </div>

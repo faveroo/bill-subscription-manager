@@ -234,7 +234,7 @@ export default function Header({ onOpenSidebar }: { onOpenSidebar: () => void })
 
     return (
         <>
-            <header className="flex h-16 items-center justify-between md:justify-end border-b bg-zinc-600 px-3 md:px-6">
+            <header className="flex h-16 items-center justify-between md:justify-end border-b border-white/10 bg-zinc-900 px-3 md:px-6">
                 {/* Hamburger — mobile only */}
                 <button
                     type="button"
