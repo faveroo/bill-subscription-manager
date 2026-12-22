@@ -1,4 +1,4 @@
-# SubManager — visual identity
+# Vencilo — visual identity
 
 ## Product and audience
 A personal recurring-expense ledger for Portuguese-speaking users. The daily job is to know what is due, what recurring commitments cost, and where to act. Operate mode: the interface prioritizes precision, restrained decoration and familiar controls.

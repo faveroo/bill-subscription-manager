@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import '../css/app.css';
 
 createInertiaApp({
-    title: (title) => (title ? `${title}` : 'Bill Subscription Manager'),
+    title: (title) => (title ? `${title}` : 'Vencilo'),
     resolve: (name) =>
         resolvePageComponent(
             `./pages/${name}.tsx`,

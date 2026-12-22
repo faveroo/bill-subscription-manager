@@ -1,0 +1,22 @@
+# Sprint 01 — Financial trust and decisions
+
+Start: 2026-12-22. Lead: project coordinator. Workstreams: domain, scheduler, UI/UX and independent QA/security.
+
+## Planning
+- Domain: additive ledger migration, exact cents, anchored recurrence, confirmation and tenant-owned actions.
+- Scheduler: consume ledger service; never emit paid events from scheduled dates. Opt-in, deterministic internal reminders; document worker and scheduler.
+- UI/UX: four-field quick creation, decision queue, explicit paid value and distinct planned/overdue states. Preserve the Monthly Ledger visual language and improve accessibility.
+- QA: invariant checklist, peer review and CI gate. Report baseline formatting debt separately rather than weaken existing checks.
+
+## Cross-team alignment and checkpoints
+- Domain and scheduler agreed on the occurrence generation service and stored due/paid fields, with no automatic confirmation.
+- Domain and UI agreed input and output contracts for quick-add, dashboard, occurrence confirmation and reminder preferences.
+- QA scrutinized legacy date anchors, voided occurrences, duplicate reminder/confirmation and price changes after future occurrence generation. Domain is addressing the projected price consistency issue.
+- Repository renamed from bill-subscription-manager to Vencilo, keeping ID, commits and contributors; preliminary exact-name searches found no conflicting software repository (not trademark clearance).
+
+## Acceptance
+- Legacy paid history is visibly unverified; arriving at due date does not confirm payment.
+- Repeated generation and alert processing do not duplicate entries.
+- Date anchors, finite cycles, price snapshots and user isolation are tested.
+- Local browser validates creation, confirmation, settings and dashboard with synthetic data.
+- CI runs actual PHP tests, TypeScript, build and dependency audits; list any missing coverage or Docker runtime limitation.
