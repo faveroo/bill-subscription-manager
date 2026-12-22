@@ -3,13 +3,14 @@ import { Link } from '@/components/ui/Link';
 import type { ReactNode } from 'react';
 import { getSubscriptionIcon } from '@/icons/subscriptionIcons';
 import type { SubscriptionInfoProps } from '@/types/pages/subscriptions';
+import OccurrenceList, { centsLabel } from '@/components/billing/OccurrenceList';
 import MainLayout from '../../layouts/MainLayout';
 
-function formatCurrencyBRL(value: number) {
+function formatCurrencyBRL(value: number | string) {
     return new Intl.NumberFormat('pt-BR', {
         style: 'currency',
         currency: 'BRL',
-    }).format(value);
+    }).format(Number(value));
 }
 
 function parseDateOnlyToUtcNoon(value?: string | Date) {
@@ -54,7 +55,7 @@ function parseDateOnlyToUtcNoon(value?: string | Date) {
 export default function SubscriptionInfo() {
     const { props } = usePage<SubscriptionInfoProps>();
     const subscription = props.subscription;
-    const lastBillingDate = parseDateOnlyToUtcNoon(subscription.last_billing);
+    const lastBillingDate = parseDateOnlyToUtcNoon(subscription.first_due_date ?? subscription.last_billing);
     const formatted = lastBillingDate
         ? new Intl.DateTimeFormat('pt-BR', {
             weekday: 'short',
@@ -132,14 +133,14 @@ export default function SubscriptionInfo() {
 
                 <div className="grid md:grid-cols-6 gap-5 grid-cols-2">
                     <div className="rounded-xl md:col-span-2 col-span-1 border border-zinc-700 bg-zinc-800 p-4">
-                        <p className="text-sm text-zinc-300">Preço</p>
+                        <p className="text-sm text-zinc-300">Valor estimado por ciclo</p>
                         <p className="mt-1 text-2xl font-semibold text-white">
                             {formatCurrencyBRL(subscription.price)}  <span className="text-zinc-400 text-xs">{subscription.billing_cycle?.name}</span>
                         </p>
                     </div>
 
                     <div className="rounded-xl md:col-span-2 col-span-1 border border-zinc-700 bg-zinc-800 p-4">
-                        <p className="text-sm text-zinc-300">Total pago</p>
+                        <p className="text-sm text-zinc-300">Pago (registro manual)</p>
                         <p className="mt-1 text-2xl font-semibold text-white">
                             {formatCurrencyBRL(subscription.total_paid)} <span className='text-zinc-400 text-xs'>Total</span>
                         </p>
@@ -154,7 +155,7 @@ export default function SubscriptionInfo() {
                         </p>
                     </div>
                     <div className="rounded-xl md:col-span-3 col-span-2 border border-zinc-700 bg-zinc-800 p-4">
-                        <p className="text-sm text-zinc-300">Última cobrança</p>
+                        <p className="text-sm text-zinc-300">{subscription.first_due_date ? "Primeiro vencimento previsto" : "Referência de cobrança"}</p>
                         <p className="mt-1 text-xl font-semibold text-white">
                             {formatted}
                         </p>
@@ -162,7 +163,7 @@ export default function SubscriptionInfo() {
 
                     <div className="rounded-xl border md:col-span-3 col-span-2 border-zinc-700 bg-zinc-800 p-4">
                         <p className="text-sm text-zinc-300">
-                            Próxima cobrança
+                            Próximo vencimento previsto
                         </p>
                         <p className="mt-1 text-2xl font-semibold text-white">
                             {formattedNextBilling}
@@ -170,6 +171,18 @@ export default function SubscriptionInfo() {
                     </div>
                 </div>
 
+                <section className="ledger-panel">
+                    <div className="border-b border-white/10 p-5">
+                        <h2 className="text-xl font-semibold">Cobranças e pagamentos</h2>
+                        <p className="mt-1 text-sm text-zinc-400">Previsões e registros informados por você. Não há confirmação bancária automática.</p>
+                    </div>
+                    {subscription.installment_count && <p className="border-b border-white/10 px-5 py-3 text-sm text-zinc-400">Compromisso de {subscription.installment_count} parcela(s). As cobranças são registradas individualmente.</p>}
+                    <OccurrenceList occurrences={props.occurrences ?? []} linkSubscription={false} />
+                </section>
+                {!!props.priceHistory?.length && <section className="ledger-panel">
+                    <div className="border-b border-white/10 p-5"><h2 className="text-xl font-semibold">Histórico de valores previstos</h2><p className="mt-1 text-sm text-zinc-400">Valores de referência por ciclo; mudanças afetam somente vencimentos futuros não confirmados.</p></div>
+                    <ul className="divide-y divide-white/10">{props.priceHistory.map((entry) => <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"><span className="text-zinc-300">A partir da cobrança {entry.effective_index + 1}</span><span className="ledger-amount font-semibold">{centsLabel(entry.amount_cents)}</span></li>)}</ul>
+                </section>}
                 <div className="rounded-xl border border-zinc-700 bg-zinc-800 p-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="text-sm text-zinc-300">Ações</div>

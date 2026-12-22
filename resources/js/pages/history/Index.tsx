@@ -1,10 +1,10 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { formatDate } from '@/lib/utils';
 import { getSubscriptionIcon } from '@/icons/subscriptionIcons';
 import MainLayout from '../../layouts/MainLayout';
 import type { HistoryPageProps } from '../../types/pages/history';
-import { historyMeta } from '@/config/historyMeta';
+import { getHistoryMeta } from '@/config/historyMeta';
 
 export default function Historico() {
     const { props } = usePage<HistoryPageProps>();
@@ -50,6 +50,7 @@ export default function Historico() {
     return (
         <>
             <Head title="Histórico" />
+            <header className="mb-5"><h1 className="text-3xl font-semibold">Histórico de eventos</h1><p className="mt-2 text-sm text-zinc-400">Registros legados não comprovam pagamentos. Consulte os pagamentos registrados na assinatura.</p></header>
 
             {histories.length === 0 ? (
                 <div className="text-center text-zinc-500 mt-10">
@@ -67,13 +68,13 @@ export default function Historico() {
 
                             <div className="space-y-2">
                                 {items.map((item) => {
-                                    const meta = historyMeta[item.type];
+                                    const meta = getHistoryMeta(item);
 
                                     return (
-                                        <div
+                                        <Link
                                             key={item.id}
-                                            className="flex flex-col gap-2 p-4 text-white bg-zinc-800 rounded-md hover:bg-zinc-900 transition-colors cursor-pointer"
-                                            onClick={() => window.location.href = `/subscriptions/${item.subscription.id}/history`}
+                                            className="flex flex-col gap-2 p-4 text-white bg-zinc-800 rounded-md hover:bg-zinc-900 transition-colors"
+                                            href={`/subscriptions/${item.subscription.id}/history`}
                                         >
                                             {/* Top row: name + badge */}
                                             <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -90,14 +91,14 @@ export default function Historico() {
                                             {/* Bottom row: description + date */}
                                             <div className="flex items-center justify-between gap-3 border-t border-zinc-400/40 pt-2 flex-wrap">
                                                 <div className="text-xs text-zinc-400">
-                                                    {meta.description(item, item.subscription.billing_cycle?.name)}
+                                                    {meta.description}
                                                 </div>
 
                                                 <div className="text-xs text-zinc-400 shrink-0">
                                                     {formatDate(item.event_date)}
                                                 </div>
                                             </div>
-                                        </div>
+                                        </Link>
                                     );
                                 })}
                             </div>

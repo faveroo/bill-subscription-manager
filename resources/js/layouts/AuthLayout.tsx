@@ -10,9 +10,9 @@ export default function AuthLayout({ mode, children }: PropsWithChildren<{ mode:
                 <div className="md:pb-28">
                     <div className="mb-8 flex items-center gap-3 text-lg font-semibold text-white">
                         <span className="ledger-brandmark"><svg viewBox="0 0 24 24" className="h-5 w-5" stroke="currentColor" strokeWidth="1.8" fill="none" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg></span>
-                        SubManager
+                        Vencilo
                     </div>
-                    <h1 className="max-w-md text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">Suas assinaturas, em dia.</h1>
+                    <h1 className="max-w-md text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">Antecipe suas contas.</h1>
                     <p className="mt-4 max-w-md text-base leading-relaxed text-zinc-300">Acompanhe suas cobranças recorrentes, organize vencimentos e mantenha seus gastos à vista.</p>
                     <div className="mt-8 hidden max-w-sm border-y border-white/10 py-4 md:block">
                         <p className="text-sm font-medium text-emerald-200">Controle de assinaturas</p>

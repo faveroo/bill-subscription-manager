@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { formatDate } from '@/lib/utils';
 import type { SubscriptionHistoryProps } from '@/types/pages/subscriptions';
 import MainLayout from '../../layouts/MainLayout';
-import { historyMeta } from '@/config/historyMeta';
+import { getHistoryMeta } from '@/config/historyMeta';
 
 export default function History() {
     const { props } = usePage<SubscriptionHistoryProps>();
@@ -20,7 +20,7 @@ export default function History() {
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold text-white">
-                            Histórico da assinatura
+                            Histórico de eventos
                         </h1>
                         <p className="text-zinc-400">
                             {subscription?.name}
@@ -36,16 +36,17 @@ export default function History() {
                 </div>
 
                 {/* Lista */}
+                <p className="text-sm text-zinc-400">Registros legados não comprovam pagamentos.</p>
                 <div className="bg-zinc-800/50 border border-zinc-700 rounded-2xl overflow-hidden">
 
                     {histories.length === 0 ? (
                         <div className="p-6 text-center text-zinc-400">
-                            Nenhuma cobrança registrada.
+                            Nenhum evento registrado.
                         </div>
                     ) : (
                         <ul className="divide-y divide-zinc-700">
                             {histories.map((item) => {
-                                const meta = historyMeta[item.type];
+                                const meta = getHistoryMeta(item);
 
                                 return (
                                     <li
@@ -56,7 +57,7 @@ export default function History() {
 
                                             <div className="flex items-center gap-3">
                                                 <p className="text-white font-medium">
-                                                    {meta.description(item, item.subscription.billing_cycle?.name)}
+                                                    {meta.description}
                                                 </p>
 
                                             </div>
