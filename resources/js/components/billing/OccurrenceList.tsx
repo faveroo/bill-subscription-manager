@@ -62,7 +62,7 @@ function OccurrenceRow({ occurrence, linkSubscription = true }: { occurrence: Bi
                     <p className="ledger-amount text-base font-semibold text-white">{centsLabel(paid ? (occurrence.paid_amount_cents ?? 0) : occurrence.amount_cents)}</p>
                     <p className={`mt-1 text-xs ${occurrence.status === 'overdue' ? 'text-rose-200' : paid ? 'text-emerald-200' : 'text-zinc-400'}`}>{statusLabels[occurrence.status]}</p>
                 </div>
-                {!paid && !confirming && <button type="button" className="ledger-secondary ml-auto w-full sm:w-auto" onClick={() => setConfirming(true)}>Registrar pagamento</button>}
+                {!paid && !confirming && <button type="button" className="ledger-secondary ml-auto w-full sm:w-auto" onClick={() => { setAmount((occurrence.amount_cents / 100).toFixed(2).replace('.', ',')); setLocalError(''); form.clearErrors(); setConfirming(true); }}>Registrar pagamento</button>}
             </div>
             {paid && occurrence.paid_at && <p className="mt-2 text-xs text-zinc-400">Confirmado manualmente em {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(occurrence.paid_at))}.</p>}
             {!paid && confirming && (
