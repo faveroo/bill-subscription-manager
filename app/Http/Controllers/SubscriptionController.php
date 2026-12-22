@@ -50,7 +50,7 @@ class SubscriptionController extends Controller
 
         $subscription = $this->service->create($data);
 
-        return redirect()->route('subscriptions.show', $subscription->id)->with('success', 'Assinatura criada com sucesso!');
+        return redirect()->route('subscriptions.show', $subscription->id)->with('success', 'Compromisso criado com sucesso!');
     }
 
     public function show(Int $id)
@@ -60,7 +60,7 @@ class SubscriptionController extends Controller
         $subscription = $user->subscriptions()->with('billingCycle', 'category')->find($id);
 
         if(!$subscription) {
-            return redirect()->back()->with('error', 'Erro ao visualizar assinatura');
+            return redirect()->back()->with('error', 'Erro ao visualizar compromisso');
         }
 
         $today = BillingLedgerService::todayFor($user);
@@ -73,7 +73,7 @@ class SubscriptionController extends Controller
         if (!$subscription) {
             return redirect()
                 ->route('subscriptions.index')
-                ->with('error', 'Assinatura não encontrada.');
+                ->with('error', 'Compromisso não encontrado.');
         }
 
         return inertia('subscriptions/Subscription', [
@@ -90,6 +90,10 @@ class SubscriptionController extends Controller
         $user = Auth::user();
         $subscription = $user->subscriptions()->with('billingCycle', 'category')->findOrFail($id);
 
+        if ($subscription->import_reversed_at !== null) {
+            return redirect()->route('subscriptions.show', $subscription->id);
+        }
+
         return inertia('subscriptions/Edit', [
             'subscription' => $subscription,
             'categories' => Category::select('id', 'name')->get(),
@@ -99,13 +103,13 @@ class SubscriptionController extends Controller
 
     public function update(SubscriptionEditRequest $request, Subscription $subscription)
     {
-        if(Auth::id() !== $subscription->user_id) return redirect()->back()->with('error', 'Erro ao editar assinatura');
+        if(Auth::id() !== $subscription->user_id) return redirect()->back()->with('error', 'Erro ao editar compromisso');
 
         $data = UpdateSubscriptionData::fromRequest($request);
 
         $this->service->update($subscription, $data);
 
-        return redirect()->route('subscriptions.show', $subscription->id)->with('success', 'Assinatura atualizada com sucesso!');
+        return redirect()->route('subscriptions.show', $subscription->id)->with('success', 'Compromisso atualizado com sucesso!');
     }
 
     public function toggleActive(Int $id)
@@ -115,7 +119,7 @@ class SubscriptionController extends Controller
         $subscription = $user->subscriptions()->whereKey($id)->first();
 
         if (!$subscription) {
-            return redirect()->back()->withErrors(['error' => 'Assinatura não encontrada']);
+            return redirect()->back()->withErrors(['error' => 'Compromisso não encontrado']);
         }
 
         $subscription = $this->service->toggle($subscription);
@@ -123,8 +127,8 @@ class SubscriptionController extends Controller
         return redirect()->back()->with(
             'success',
             $subscription->is_active
-                ? 'Assinatura ativada com sucesso!'
-                : 'Assinatura inativada com sucesso!',
+                ? 'Compromisso ativado com sucesso!'
+                : 'Compromisso inativado com sucesso!',
         );
     }
 
@@ -135,7 +139,7 @@ class SubscriptionController extends Controller
         $subscription = $user->subscriptions()->whereKey($id)->first();
 
         if (!$subscription) {
-            return redirect()->back()->withErrors(['error' => 'Assinatura não encontrada']);
+            return redirect()->back()->withErrors(['error' => 'Compromisso não encontrado']);
         }
 
         return inertia('subscriptions/History', [

@@ -20,7 +20,7 @@ function parseDateOnly(value?: string | null) {
 export type SubscriptionCardProps = {
     subscription: Subscription;
     priceLabel: string;
-    nextBillingLabel: string;
+    nextBillingLabel: string | null;
     processing?: boolean;
     handler: (subscription: Subscription) => void;
     className?: string;
@@ -85,7 +85,7 @@ export default function SubscriptionCard({
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center rounded-full bg-white/5 px-2.5 py-1 text-xs text-zinc-200 ring-1 ring-white/10">
-                            Vencimento previsto: {nextBillingShort ?? nextBillingLabel}
+                            {subscription.import_reversed_at ? "Importação revertida" : `Vencimento previsto: ${nextBillingShort ?? nextBillingLabel ?? "—"}`}
                         </span>
                         {subscription.category?.name ? (
                             <span className="inline-flex items-center rounded-full bg-white/5 px-2.5 py-1 text-xs text-zinc-200 ring-1 ring-white/10">
@@ -106,16 +106,17 @@ export default function SubscriptionCard({
                 <div className="flex items-center gap-2 text-sm justify-start ml-2 mr-auto">
                     {subscription.is_active ? (
                         <span className="inline-flex items-center rounded-xl bg-green-500/10 px-2.5 py-1 text-green-100 ring-1 ring-green-500/25">
-                            Ativa
+                            Ativo
                         </span>
                     ) : (
                         <span className="inline-flex items-center rounded-xl bg-red-500/10 px-2.5 py-1 text-red-100 ring-1 ring-red-500/25">
-                            Inativa
+                            {subscription.import_reversed_at ? "Revertido" : "Inativo"}
                         </span>
                     )}
                 </div>
 
 
+                {!subscription.import_reversed_at && <>
                 <Link
                     href={`/subscriptions/${subscription.id}/edit/`}
                     className="inline-flex w-full items-center justify-center rounded-lg bg-white/5 px-3 py-2 text-sm font-medium text-white ring-1 ring-white/10 transition-colors hover:bg-white/10 sm:w-auto"
@@ -134,6 +135,7 @@ export default function SubscriptionCard({
                 >
                     {processing ? toggleProcessingLabel : toggleLabel}
                 </button>
+                </>}
             </div>
         </li>
     );
