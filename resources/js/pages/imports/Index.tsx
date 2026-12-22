@@ -110,8 +110,8 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate, ledgerT
                 return;
             }
             if (response.status === 409) {
-                setConflict(true);
-                setError('O identificador deste lote já está associado a dados diferentes. O envio não foi repetido. Verifique suas assinaturas antes de começar outro lote.');
+                setPendingBatch(null); setConflict(true);
+                setError('Nenhum novo compromisso foi cadastrado: há um conflito com um lote anterior ou compromisso existente. Verifique as assinaturas, desmarque conflitos e revise a seleção. Cadastre manualmente uma duplicata que seja intencional.');
                 return;
             }
             if (!response.ok) {
@@ -187,7 +187,7 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate, ledgerT
                         <button className="ledger-primary" disabled={locked || selected.length === 0 || (includesPast && !pastApproved)} type="button" onClick={confirm}>Confirmar importação ({selected.length})</button>
                     </div>
                 </section>}
-                {error && <div className="ledger-panel p-4" role="alert"><p className="text-sm text-rose-200">{error}</p>{pendingBatch && !conflict && <button type="button" className="ledger-secondary mt-3" disabled={busy} onClick={() => void send(pendingBatch)}>Tentar novamente com o mesmo lote</button>}{pendingBatch && conflict && <div className="mt-3 flex flex-wrap gap-2"><a href="/subscriptions" target="_blank" rel="noopener noreferrer" className="ledger-secondary">Verificar assinaturas existentes</a><button type="button" className="ledger-secondary" onClick={() => { if (window.confirm('Você já verificou os compromissos existentes? Esta ação descarta a revisão local sem criar nada.')) { setPendingBatch(null); setConflict(false); setDrafts([]); setStats(null); setError(''); } }}>Descartar revisão local</button></div>}</div>}
+                {error && <div className="ledger-panel p-4" role="alert"><p className="text-sm text-rose-200">{error}</p>{pendingBatch && !conflict && <button type="button" className="ledger-secondary mt-3" disabled={busy} onClick={() => void send(pendingBatch)}>Tentar novamente com o mesmo lote</button>}{conflict && <div className="mt-3 flex flex-wrap gap-2"><a href="/subscriptions" target="_blank" rel="noopener noreferrer" className="ledger-secondary">Verificar assinaturas existentes</a><button type="button" className="ledger-secondary" onClick={() => { if (window.confirm('Você já verificou os compromissos existentes? Esta ação descarta a revisão local sem criar nada.')) { setPendingBatch(null); setConflict(false); setDrafts([]); setStats(null); setError(''); } }}>Descartar revisão local</button></div>}</div>}
                 {success && <section className="ledger-panel space-y-3 p-5" role="status"><h2 className="text-xl font-semibold text-emerald-200">Importação concluída</h2><p className="text-sm">{success.imported_count} compromisso(s) cadastrado(s). {success.replayed ? 'O lote já havia sido processado; nenhum registro duplicado foi criado.' : 'Nenhum pagamento foi confirmado.'}</p><Link href="/subscriptions" className="ledger-primary">Ver assinaturas</Link></section>}
                 <section className="ledger-panel flex flex-wrap items-center justify-between gap-3 p-5"><div><h2 className="font-semibold">Exportar meus dados</h2><p className="mt-1 text-sm text-zinc-400">Registros previstos e confirmados, identificados por origem e situação.</p></div><div className="flex flex-wrap gap-2"><a href="/exports/ledger?format=csv" className="ledger-secondary">Baixar CSV</a><a href="/exports/ledger?format=json" className="ledger-secondary">Baixar JSON</a></div></section>
             </div>
