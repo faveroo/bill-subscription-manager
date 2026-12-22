@@ -25,6 +25,7 @@ class CheckExpiringSubscriptionService
         $now = CarbonImmutable::now('UTC');
         BillingOccurrence::query()
             ->whereNull('paid_at')
+            ->whereNull('voided_at')
             ->whereBetween('due_date', [
                 $now->subDay()->toDateString(),
                 $now->addDays(max($daysBefore) + 1)->toDateString(),
@@ -54,7 +55,7 @@ class CheckExpiringSubscriptionService
 
             $occurrence = BillingOccurrence::query()->whereKey($candidate->id)
                 ->where('subscription_id', $subscription->id)->lockForUpdate()->first();
-            if (!$occurrence || $occurrence->paid_at !== null) {
+            if (!$occurrence || $occurrence->paid_at !== null || $occurrence->voided_at !== null) {
                 return;
             }
 

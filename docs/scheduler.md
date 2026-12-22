@@ -10,4 +10,6 @@ Em instalação nova, gere uma chave aleatória de 32 bytes (por exemplo `openss
 
 O serviço migrate deve terminar antes dos três processos web, scheduler e queue. Inspecione `docker compose ps` e `docker compose logs scheduler`; para conferir a agenda, execute `docker compose exec web php artisan schedule:list`. Antes de atualizar dados existentes, faça backup e ensaie restauração/migração em uma cópia isolada; não use esse Compose diretamente para produção pública (TLS, segredos, monitoramento e servidor web de produção exigem configuração própria).
 
+Antes de atualizar uma instalação antiga, pause os processos de scheduler e queue. Inspecione os jobs antigos de notificação; estes poderiam conter canais de e-mail da implementação anterior. Não reexecute nem descarte jobs desconhecidos de forma automática. Após a migração, retome os processos apenas com a nova versão.
+
 Em outra implantação, adicione um processo dedicado `php artisan schedule:work` (ou cron `schedule:run` por minuto) e um worker. Use cache/banco compartilhados para os locks do scheduler; não execute mais de um scheduler sem coordenação. O Dockerfile existente não inicia esses processos automaticamente.
