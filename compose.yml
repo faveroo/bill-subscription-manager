@@ -1,0 +1,61 @@
+# Explicit local/self-host smoke profile; no mail provider or public DB port.
+x-app: &app
+  build: .
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_KEY: "${APP_KEY:?Set APP_KEY}"
+    APP_URL: "${APP_URL:-http://localhost:10000}"
+    DB_CONNECTION: pgsql
+    DB_HOST: database
+    DB_PORT: "5432"
+    DB_DATABASE: bills
+    DB_USERNAME: bills
+    DB_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD}"
+    SESSION_DRIVER: database
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    MAIL_MAILER: log
+
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: bills
+      POSTGRES_USER: bills
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD}"
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bills -d bills"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *app
+    command: ["php", "artisan", "migrate", "--force", "--seed"]
+    depends_on:
+      database:
+        condition: service_healthy
+  web:
+    <<: *app
+    command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=10000"]
+    ports:
+      - "127.0.0.1:10000:10000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  queue:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=60"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+volumes:
+  database:

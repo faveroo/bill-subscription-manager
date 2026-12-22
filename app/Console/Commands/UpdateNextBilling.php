@@ -2,53 +2,37 @@
 
 namespace App\Console\Commands;
 
-use App\Data\Subscription\UpdateSubscriptionData;
-use App\Events\SubscriptionPaid;
 use App\Models\Subscription;
-use App\Services\SubscriptionService;
+use App\Services\BillingLedgerService;
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('app:update-next-billing')]
-#[Description('Command description')]
+#[Description('Gera ocorrências previstas, sem confirmar pagamentos')]
 class UpdateNextBilling extends Command
 {
-    public function __construct(private SubscriptionService $service)
+    public function __construct(private BillingLedgerService $ledger)
     {
         parent::__construct();
     }
 
-    /**
-     * Execute the console command.
-     */
     public function handle(): int
     {
-        $updatedSubscriptions = 0;
+        $through = CarbonImmutable::today('America/Sao_Paulo')->addDays(90);
+        $processed = 0;
 
-        Subscription::where('is_active', true)
-            ->where('next_billing_date', '<=', now())
-            ->with('billingCycle')
-            ->chunkById(100, function ($subscriptions) use (&$updatedSubscriptions) {
+        Subscription::query()
+            ->where('is_active', true)
+            ->chunkById(100, function ($subscriptions) use ($through, &$processed) {
                 foreach ($subscriptions as $subscription) {
-                    $subscription->refresh();
-
-                    if (!$subscription->next_billing_date) {
-                        continue;
-                    }
-
-                    $updatedSubscription = $this->service->update(
-                        $subscription,
-                        UpdateSubscriptionData::forBillingRollForward($subscription),
-                    );
-
-                    event(new SubscriptionPaid($updatedSubscription));
-
-                    $updatedSubscriptions++;
+                    $this->ledger->generateThrough($subscription, $through);
+                    $processed++;
                 }
             });
 
-        $this->info("{$updatedSubscriptions} assinatura(s) atualizada(s).");
+        $this->info("{$processed} compromisso(s) processado(s). Nenhum pagamento confirmado.");
 
         return self::SUCCESS;
     }

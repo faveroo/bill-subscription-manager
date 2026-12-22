@@ -32,6 +32,31 @@ class NotificationController extends Controller
         ]);
     }
 
+    public function settings(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        return response()->json([
+            'enabled' => (bool) $user->billing_reminders_enabled,
+            'timezone' => $user->billing_reminder_timezone,
+        ]);
+    }
+
+    public function updateSettings(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'enabled' => ['required', 'boolean'],
+            'timezone' => ['required', 'string', 'max:64', 'timezone'],
+        ]);
+
+        $user = $request->user();
+        $user->billing_reminders_enabled = (bool) $data['enabled'];
+        $user->billing_reminder_timezone = $data['timezone'];
+        $user->save();
+
+        return $this->settings($request);
+    }
+
     public function markAsRead(Request $request, string $id): JsonResponse
     {
         $user = $request->user();
