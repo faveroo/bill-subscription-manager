@@ -1,7 +1,5 @@
 <?php
 
-test('returns a successful response', function () {
-    $response = $this->get(route('home'));
-
-    $response->assertOk();
+test('login page returns a successful response', function () {
+    $this->withoutVite()->get(route('login'))->assertOk();
 });

@@ -3,7 +3,7 @@
 [![Laravel 13](https://img.shields.io/badge/Laravel-13.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com/)
 [![React 19](https://img.shields.io/badge/React-19.x-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![Inertia.js](https://img.shields.io/badge/Inertia.js-2.x-9553E9?style=flat-square&logo=inertia&logoColor=white)](https://inertiajs.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.x-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Vite](https://img.shields.io/badge/Vite-8.x-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=flat-square)](LICENSE)
@@ -34,7 +34,7 @@ O projeto tambem inclui suporte a notificacoes de vencimento, filtros por catego
 
 ### Backend
 
-- PHP 8.3
+- PHP 8.4.1
 - Laravel 13
 - Eloquent ORM
 - MySQL
@@ -44,7 +44,7 @@ O projeto tambem inclui suporte a notificacoes de vencimento, filtros por catego
 
 - React 19
 - Inertia.js 2
-- TypeScript 5
+- TypeScript 6
 - Tailwind CSS 4
 - Vite 8
 
@@ -71,10 +71,12 @@ tests/          Testes automatizados com Pest
 
 ## Requisitos
 
-- PHP 8.3+
+- PHP 8.4.1+
 - Composer
-- Node.js 20+
+- Node.js 24 LTS (npm 11+)
 - npm
+
+O TypeScript 6.0 é a linha estável mais recente compatível com o peer dependency do typescript-eslint 8.x; a linha 7.x ainda não é suportada pelo linter.
 
 ## Como Executar
 
@@ -89,7 +91,7 @@ tests/          Testes automatizados com Pest
 
 ```bash
 composer install
-npm install
+npm ci
 cp .env.example .env
 php artisan key:generate
 php artisan migrate

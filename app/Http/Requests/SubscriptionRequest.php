@@ -24,7 +24,7 @@ class SubscriptionRequest extends FormRequest
             'service_url' => ['required', 'string', 'max:255'],
             'login_identifier' => ['required', 'string', 'max:255'],
             'notes' => ['required', 'string', 'max:255'],
-            'free_trial_days' => ['required', 'integer', 'min:1', 'max:365', 'nullable'],
+            'free_trial_days' => ['nullable', 'integer', 'min:0', 'max:365'],
         ];
     }
     // ADICIONADO PARA RETORNAR ERROS DE VALIDAÇÃO COMO JSON, NO MOMENTO NAO FUNCIONA PQ O FRONTEND AINDA NAO TRATA ESSE TIPO DE RESPOSTA, MAS DEIXEI PRONTO PARA FUTURAS MELHORIAS
@@ -61,9 +61,8 @@ class SubscriptionRequest extends FormRequest
             'notes.string' => 'As observações devem ser um texto válido.',
             'notes.max' => 'As observações não podem ter mais que 255 caracteres.',
 
-            'free_trial_days.required' => 'Os dias de teste grátis são obrigatórios (envie null ou 0 se não houver).',
             'free_trial_days.integer' => 'Os dias de teste grátis devem ser um número inteiro.',
-            'free_trial_days.min' => 'Os dias de teste devem ser de no mínimo 1 dia.',
+            'free_trial_days.min' => 'Os dias de teste não podem ser negativos.',
             'free_trial_days.max' => 'Os dias de teste não podem passar de 365 dias.',
         ];
     }
