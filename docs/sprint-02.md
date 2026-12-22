@@ -16,6 +16,12 @@
 - CSV/OFX local, seleção desmarcada por padrão, revisão dos candidatos antes da criação; exportação do ledger em CSV/JSON.
 - Validação integrada: 39 testes PHP (269 assertions), sete testes do parser, TypeScript e build.
 
+## Encerramento P2: reversão e recuperação
+
+- Nova revisão de domínio/QA: bloqueios na ordem dos compromissos e, depois, do proprietário; recibo revalidado dentro da transação. Reversão somente para lotes intactos sem pagamentos confirmados, com confirmação explícita; inativa, anula previsões, conserva histórico, não permite reimportação, edição ou reativação. Lotes antigos sem evidência ficam bloqueados.
+- Teste integrado: 43 testes PHP, 7 testes do importador e 2 testes operacionais; build e análise de tipos. Navegador real: importação, repetição, reversão, relatório, prazos, confirmação manual e responsividade 320/390/768/1440 px.
+- Recuperação SQLite testada contra cópia de base migrada de aplicação real de teste: conteúdo idêntico em 17 tabelas, comprovados 2.390 centavos pagos e recibo de reversão. O script se recusa a sobrescrever arquivos. Chaves estrangeiras e integridade validadas.
+
 ## Próximos gates
 
-A exportação é portabilidade do ledger, **não é um backup integral restaurável**. Automatizar restauração exige formato versionado completo, análise de conflitos, autorização explícita e testes de round-trip com banco real. Desfazer um lote já confirmado só deve ser possível quando não apagar histórico financeiro; até lá, desative compromissos incorretos mantendo o histórico. Esses gates permanecem abertos, assim como validação PostgreSQL/Compose em ambiente real. Família, moedas adicionais e PWA dependem de pilotos e revisão de privacidade.
+A exportação CSV/JSON é portabilidade do ledger, **não é backup integral restaurável**. Para recuperação, consulte [backup e recuperação](backup-restore.md). PostgreSQL/Compose e concorrência real ainda precisam de validação em ambiente isolado. Família, moedas adicionais e PWA dependem de pilotos e revisão de privacidade.

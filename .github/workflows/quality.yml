@@ -33,5 +33,6 @@ jobs:
           php artisan wayfinder:generate --with-form
       - run: npm run types:check
       - run: node --test tests/Frontend/import-transactions.test.ts
+      - run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/Operational
       - run: npm run build
       - run: php artisan test

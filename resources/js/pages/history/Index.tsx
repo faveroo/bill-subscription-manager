@@ -50,7 +50,7 @@ export default function Historico() {
     return (
         <>
             <Head title="Histórico" />
-            <header className="mb-5"><h1 className="text-3xl font-semibold">Histórico de eventos</h1><p className="mt-2 text-sm text-zinc-400">Registros legados não comprovam pagamentos. Consulte os pagamentos registrados na assinatura.</p></header>
+            <header className="mb-5"><h1 className="text-3xl font-semibold">Histórico de eventos</h1><p className="mt-2 text-sm text-zinc-400">Registros legados não comprovam pagamentos. Consulte os pagamentos registrados no compromisso.</p></header>
 
             {histories.length === 0 ? (
                 <div className="text-center text-zinc-500 mt-10">

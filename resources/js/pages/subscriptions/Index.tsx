@@ -57,7 +57,7 @@ export default function Assinaturas() {
 
         if (
             !confirm(
-                `Tem certeza que deseja ${nextActionLabel} esta assinatura?`,
+                `Tem certeza que deseja ${nextActionLabel} este compromisso?`,
             )
         ) {
             return;
@@ -68,22 +68,22 @@ export default function Assinaturas() {
 
     return (
         <>
-            <Head title="Assinaturas" />
+            <Head title="Compromissos" />
 
             <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <h1 className="text-3xl font-semibold tracking-tight text-white">
-                    Minhas assinaturas
+                    Meus compromissos
                 </h1>
                 <Link
                     className="ledger-primary"
                     href="/subscriptions/new"
                 >
-                    <span aria-hidden="true" className="text-xl leading-none">+</span> Nova assinatura
+                    <span aria-hidden="true" className="text-xl leading-none">+</span> Novo compromisso
                 </Link>
             </div>
 
             {subscriptions.length === 0 ? (
-                <p className="text-gray-400">Nenhuma assinatura encontrada.</p>
+                <p className="text-gray-400">Nenhum compromisso encontrado.</p>
             ) : (
                 <>
                     <div className="ledger-panel mb-5 grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
@@ -168,7 +168,7 @@ export default function Assinaturas() {
 
                     {filteredSubscriptions.length === 0 ? (
                         <p className="text-sm text-zinc-300">
-                            Nenhuma assinatura com esses filtros.
+                            Nenhum compromisso com esses filtros.
                         </p>
                     ) : (
                         <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">

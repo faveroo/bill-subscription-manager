@@ -64,7 +64,7 @@ export default function Relatorios({ period, periodStart, periodEnd, totals, rep
                                 ] as const).map(([title, cents]) => <div className="flex min-w-0 items-baseline justify-between gap-3 lg:block" key={title}><p className="text-xs text-zinc-400">{title}</p><p className="ledger-amount mt-1 break-words text-sm font-semibold text-white">{centsLabel(cents)}</p></div>)}
                             </li>
                         ))}
-                    </ul> : <div className="p-5"><p className="text-sm text-zinc-300">Nenhum compromisso com vencimento neste período.</p><Link href="/subscriptions/new" className="mt-3 inline-flex text-sm text-emerald-200 hover:underline">Adicionar assinatura</Link></div>}
+                    </ul> : <div className="p-5"><p className="text-sm text-zinc-300">Nenhum compromisso com vencimento neste período.</p><Link href="/subscriptions/new" className="mt-3 inline-flex text-sm text-emerald-200 hover:underline">Adicionar compromisso</Link></div>}
                     {reportRowsTruncated && <p className="border-t border-white/10 p-4 text-xs text-zinc-400">Exibindo os primeiros 200 compromissos por valor previsto. Os totais consideram todo o período.</p>}
                 </section>
                 <section className="ledger-panel flex flex-wrap items-center justify-between gap-3 p-5"><div><h2 className="font-semibold">Exportar seus registros</h2><p className="mt-1 text-sm text-zinc-400">Arquivo completo do histórico, separado por status e origem. Não filtrado pelo período desta tela.</p></div><div className="flex flex-wrap gap-2"><a href="/exports/ledger?format=csv" className="ledger-secondary">CSV</a><a href="/exports/ledger?format=json" className="ledger-secondary">JSON</a></div></section>

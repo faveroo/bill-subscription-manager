@@ -96,10 +96,10 @@ export default function EditSubscription({
                             Voltar
                         </Link>
                         <h1 className="mt-3 truncate text-2xl font-semibold tracking-tight text-white">
-                            Editar assinatura
+                            Editar compromisso
                         </h1>
                         <p className="mt-1 text-sm text-zinc-400">
-                            Atualize os dados da assinatura e salve as
+                            Atualize os dados do compromisso e salve as
                             alterações.
                         </p>
                     </div>
@@ -108,7 +108,7 @@ export default function EditSubscription({
                         <div className="rounded-xl bg-white/5 p-3 text-zinc-200 ring-1 ring-white/10">
                             {getSubscriptionIcon(data.name, {
                                 size: 26,
-                                title: data.name || 'Assinatura',
+                                title: data.name || 'Compromisso',
                             })}
                         </div>
                     </div>

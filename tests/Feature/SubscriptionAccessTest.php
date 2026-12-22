@@ -62,9 +62,9 @@ test('owner toggle reports refreshed status and foreign edits are rejected befor
 
     $this->actingAs($other)->put(route('subscriptions.update', $subscription), [])->assertForbidden();
     $this->actingAs($owner)->patch(route('subscriptions.toggleActive', $subscription->id))
-        ->assertSessionHas('success', 'Assinatura inativada com sucesso!');
+        ->assertSessionHas('success', 'Compromisso inativado com sucesso!');
     expect($subscription->refresh()->is_active)->toBeFalse();
     $this->patch(route('subscriptions.toggleActive', $subscription->id))
-        ->assertSessionHas('success', 'Assinatura ativada com sucesso!');
+        ->assertSessionHas('success', 'Compromisso ativado com sucesso!');
     expect($subscription->refresh()->is_active)->toBeTrue();
 });

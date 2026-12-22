@@ -27,7 +27,7 @@ export default function DashboardPage() {
                     <p className="mt-2 text-sm text-zinc-400">Acompanhe vencimentos e registre o que já foi pago.</p>
                 </div>
                 <Link className="ledger-primary" href="/subscriptions/new">
-                    <IconPlus className="h-5 w-5" /> Nova assinatura
+                    <IconPlus className="h-5 w-5" /> Novo compromisso
                 </Link>
             </header>
             <section aria-labelledby="month-summary">
@@ -57,8 +57,8 @@ export default function DashboardPage() {
                 <div className="min-w-0 space-y-5">
                     <section className="ledger-panel">
                         <div className="border-b border-white/10 p-5"><h2 className="text-xl font-semibold">Decisões e prazos</h2><p className="mt-1 text-sm text-zinc-400">Datas informadas por você: próximos 30 dias e prazos anteriores que ainda constam no compromisso.</p></div>
-                        {deadlines.length ? <ul className="divide-y divide-white/10">{deadlines.map((deadline) => <li key={`${deadline.subscription_id}-${deadline.kind}-${deadline.due_date}`} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"><div className="min-w-0"><p className="text-sm font-semibold break-words">{deadline.name}</p><p className="mt-1 text-sm text-zinc-300">{deadlineLabels[deadline.kind]} · {deadline.due_date.split('-').reverse().join('/')}</p><p className={`mt-1 text-xs ${deadline.status === 'overdue' ? 'text-rose-200' : 'text-zinc-400'}`}>{deadline.status === 'overdue' ? 'Data passou: confira a situação' : 'Data planejada'}</p></div><Link href={`/subscriptions/${deadline.subscription_id}`} className="ledger-secondary">Revisar compromisso</Link></li>)}</ul> : <p className="p-5 text-sm text-zinc-400">Nenhum prazo de decisão informado para revisar agora. Adicione datas nos detalhes da assinatura.</p>}
-                        {props.decisionDeadlinesTruncated && <p className="border-t border-white/10 p-4 text-xs text-zinc-400">Exibindo os primeiros 100 prazos. Consulte as outras assinaturas para revisar suas datas.</p>}
+                        {deadlines.length ? <ul className="divide-y divide-white/10">{deadlines.map((deadline) => <li key={`${deadline.subscription_id}-${deadline.kind}-${deadline.due_date}`} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"><div className="min-w-0"><p className="text-sm font-semibold break-words">{deadline.name}</p><p className="mt-1 text-sm text-zinc-300">{deadlineLabels[deadline.kind]} · {deadline.due_date.split('-').reverse().join('/')}</p><p className={`mt-1 text-xs ${deadline.status === 'overdue' ? 'text-rose-200' : 'text-zinc-400'}`}>{deadline.status === 'overdue' ? 'Data passou: confira a situação' : 'Data planejada'}</p></div><Link href={`/subscriptions/${deadline.subscription_id}`} className="ledger-secondary">Revisar compromisso</Link></li>)}</ul> : <p className="p-5 text-sm text-zinc-400">Nenhum prazo de decisão informado para revisar agora. Adicione datas nos detalhes do compromisso.</p>}
+                        {props.decisionDeadlinesTruncated && <p className="border-t border-white/10 p-4 text-xs text-zinc-400">Exibindo os primeiros 100 prazos. Consulte as outros compromissos para revisar suas datas.</p>}
                         <p className="border-t border-white/10 px-5 py-3 text-xs text-zinc-400">O Vencilo não cancela, renova ou verifica contratos automaticamente.</p>
                     </section>
                     <section className="ledger-panel">
@@ -71,9 +71,9 @@ export default function DashboardPage() {
                     <section className="ledger-panel">
                         <div className="flex flex-wrap justify-between gap-2 border-b border-white/10 p-5">
                             <div><h2 className="text-xl font-semibold text-white">Próximas cobranças</h2><p className="mt-1 text-sm text-zinc-400">Previsões deste mês, não pagamentos.</p></div>
-                            <Link href="/subscriptions" className="text-sm text-emerald-200 hover:underline">Todas as assinaturas</Link>
+                            <Link href="/subscriptions" className="text-sm text-emerald-200 hover:underline">Todos os compromissos</Link>
                         </div>
-                        {!occurrences.length && !(props.totalSubscriptions ?? 0) ? <div className="p-5"><p className="font-medium">Comece pela sua primeira assinatura.</p><p className="mt-2 text-sm text-zinc-400">Informe nome, valor estimado, ciclo e vencimento. Os detalhes são opcionais.</p><Link className="ledger-primary mt-4" href="/subscriptions/new">Adicionar assinatura</Link></div> : <OccurrenceList occurrences={pending} />}
+                        {!occurrences.length && !(props.totalSubscriptions ?? 0) ? <div className="p-5"><p className="font-medium">Comece pela seu primeiro compromisso.</p><p className="mt-2 text-sm text-zinc-400">Informe nome, valor estimado, ciclo e vencimento. Os detalhes são opcionais.</p><Link className="ledger-primary mt-4" href="/subscriptions/new">Adicionar compromisso</Link></div> : <OccurrenceList occurrences={pending} />}
                     </section>
                     {paid.length > 0 && <section className="ledger-panel"><div className="border-b border-white/10 p-5"><h2 className="text-xl font-semibold">Pagamentos registrados</h2><p className="mt-1 text-sm text-zinc-400">Confirmações manuais deste mês.</p></div><OccurrenceList occurrences={paid} /></section>}
                 </div>

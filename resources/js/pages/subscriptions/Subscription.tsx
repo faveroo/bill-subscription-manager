@@ -14,7 +14,7 @@ function formatCurrencyBRL(value: number | string) {
     }).format(Number(value));
 }
 
-function parseDateOnlyToUtcNoon(value?: string | Date) {
+function parseDateOnlyToUtcNoon(value?: string | Date | null) {
     if (!value) {
         return null;
     }
@@ -84,7 +84,7 @@ export default function SubscriptionInfo() {
 
         if (
             !confirm(
-                `Tem certeza que deseja ${nextActionLabel} esta assinatura?`,
+                `Tem certeza que deseja ${nextActionLabel} este compromisso?`,
             )
         ) {
             return;
@@ -95,7 +95,7 @@ export default function SubscriptionInfo() {
 
     return (
         <>
-            <Head title={`Assinatura • ${subscription.name}`} />
+            <Head title={`Compromisso • ${subscription.name}`} />
 
             <div className="w-full mx-auto max-w-4xl space-y-4">
                 <div className="flex items-center justify-between gap-3">
@@ -167,13 +167,14 @@ export default function SubscriptionInfo() {
                             Próximo vencimento previsto
                         </p>
                         <p className="mt-1 text-2xl font-semibold text-white">
-                            {formattedNextBilling}
+                            {subscription.import_reversed_at ? "Sem cobrança · revertido" : formattedNextBilling || "—"}
                         </p>
                     </div>
                 </div>
 
+                {subscription.import_reversed_at && <p className="ledger-panel p-4 text-sm text-amber-100">Importação revertida. O compromisso e o histórico estão preservados, sem edição ou reativação. Para cadastrar um novo compromisso, use o cadastro manual.</p>}
                 <section className="ledger-panel space-y-4 p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-semibold">Prazos e condições</h2><p className="mt-1 text-sm text-zinc-400">{commitmentLabels[subscription.commitment_kind ?? (subscription.installment_count ? 'installment' : 'fixed')]}</p></div><Link href={`/subscriptions/${subscription.id}/edit`} variant="secondary">Editar prazos</Link></div>
+                    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-semibold">Prazos e condições</h2><p className="mt-1 text-sm text-zinc-400">{commitmentLabels[subscription.commitment_kind ?? (subscription.installment_count ? 'installment' : 'fixed')]}</p></div>{!subscription.import_reversed_at && <Link href={`/subscriptions/${subscription.id}/edit`} variant="secondary">Editar prazos</Link>}</div>
                     <dl className="grid gap-4 sm:grid-cols-3">{deadlineFields.map(([key, label]) => <div key={key} className="rounded-lg border border-white/10 p-3"><dt className="text-xs text-zinc-400">{label}</dt><dd className="mt-2 text-sm font-semibold">{subscription[key] ? subscription[key]?.slice(0, 10).split('-').reverse().join('/') : 'Não informado'}</dd></div>)}</dl>
                     <p className="text-xs text-zinc-400">Datas informadas por você. Nenhum cancelamento ou renovação é realizado pelo Vencilo.</p>
                 </section>
@@ -193,19 +194,19 @@ export default function SubscriptionInfo() {
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="text-sm text-zinc-300">Ações</div>
                         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                            <Link href={`/subscriptions/${subscription.id}/edit/`} > Editar </Link>
+                            {!subscription.import_reversed_at && <Link href={`/subscriptions/${subscription.id}/edit/`} > Editar </Link>}
 
                             <Link href={`/subscriptions/${subscription.id}/history/`} > Histórico de cobranças </Link>
 
-                            <button
+                            {!subscription.import_reversed_at && <button
                                 type="button"
                                 onClick={handleToggleActive}
                                 className={`rounded border cursor-pointer px-4 py-2 text-sm text-white transition-colors ${subscription.is_active ? 'hover:bg-red-700 hover:border-red-700 border-zinc-600' : 'hover:bg-green-700 border-green-700'}`}
                             >
                                 {subscription.is_active
-                                    ? 'Inativar assinatura'
-                                    : 'Ativar assinatura'}
-                            </button>
+                                    ? 'Inativar compromisso'
+                                    : 'Ativar compromisso'}
+                            </button>}
                         </div>
                     </div>
                 </div>

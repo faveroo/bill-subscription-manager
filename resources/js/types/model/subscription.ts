@@ -7,7 +7,8 @@ export type Subscription = {
     price: number | string;
     is_active: boolean;
     last_billing?: string | Date;
-    next_billing_date: string;
+    next_billing_date: string | null;
+    import_reversed_at?: string | null;
     first_due_date?: string | null;
     installment_count?: number | null;
     commitment_kind?: 'fixed' | 'variable' | 'installment' | 'contract';

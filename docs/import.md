@@ -10,4 +10,8 @@ Lotes com conteúdo exatamente igual, inclusive reordenados, retornam o recibo e
 
 Exportação autenticada: CSV/JSON das definições e ocorrências armazenadas, distinguindo pagamentos confirmados, previsões e eventos legados não verificados; sem credenciais ou extrato. Até 10.000 registros, sem truncamento silencioso. Arquivos exportados contêm dados financeiros: guarde-os em local seguro.
 
-Não há restauração por importação do arquivo de exportação, nem reversão destrutiva de histórico. Para backup integral, proteja o banco e as configurações conforme [scheduler e Compose](scheduler.md) e valide uma restauração isolada antes de depender dela.
+## Reverter lote
+
+Na lista dos 50 lotes recentes, pode-se solicitar e confirmar reversão de um lote novo. O servidor verifica o estado de todos os compromissos, a evidência original, a existência de edições e pagamentos. Se algum item foi alterado, inativado ou pago, a reversão inteira é recusada. Lotes anteriores à introdução da evidência de reversão não são elegíveis. Um lote revertido conserva os compromissos, histórico e recibo, inativa os compromissos, anula cobranças sem confirmação e bloqueia reimportação idêntica, reativação ou edição. Para novo compromisso, use o cadastro manual.
+
+Não há restauração a partir do CSV/JSON exportado. Para backup integral, siga [backup e recuperação](backup-restore.md) e valide uma recuperação isolada antes de depender dela.
