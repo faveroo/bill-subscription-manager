@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { formatDate } from '@/lib/utils';
 import type { SubscriptionHistoryProps } from '@/types/pages/subscriptions';
 import MainLayout from '../../layouts/MainLayout';
-import { historyMeta } from '@/config/historyMeta';
+import { getHistoryMeta } from '@/config/historyMeta';
 
 export default function History() {
     const { props } = usePage<SubscriptionHistoryProps>();
@@ -46,7 +46,7 @@ export default function History() {
                     ) : (
                         <ul className="divide-y divide-zinc-700">
                             {histories.map((item) => {
-                                const meta = historyMeta[item.type];
+                                const meta = getHistoryMeta(item);
 
                                 return (
                                     <li
@@ -57,7 +57,7 @@ export default function History() {
 
                                             <div className="flex items-center gap-3">
                                                 <p className="text-white font-medium">
-                                                    {meta.description(item, item.subscription.billing_cycle?.name)}
+                                                    {meta.description}
                                                 </p>
 
                                             </div>

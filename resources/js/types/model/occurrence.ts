@@ -1,6 +1,7 @@
 export type BillingOccurrence = {
     id: number;
     subscription_id: number;
+    installment_index: number;
     name: string;
     due_date: string;
     amount_cents: number;

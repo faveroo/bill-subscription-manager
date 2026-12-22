@@ -4,7 +4,7 @@ import { formatDate } from '@/lib/utils';
 import { getSubscriptionIcon } from '@/icons/subscriptionIcons';
 import MainLayout from '../../layouts/MainLayout';
 import type { HistoryPageProps } from '../../types/pages/history';
-import { historyMeta } from '@/config/historyMeta';
+import { getHistoryMeta } from '@/config/historyMeta';
 
 export default function Historico() {
     const { props } = usePage<HistoryPageProps>();
@@ -68,7 +68,7 @@ export default function Historico() {
 
                             <div className="space-y-2">
                                 {items.map((item) => {
-                                    const meta = historyMeta[item.type];
+                                    const meta = getHistoryMeta(item);
 
                                     return (
                                         <Link
@@ -91,7 +91,7 @@ export default function Historico() {
                                             {/* Bottom row: description + date */}
                                             <div className="flex items-center justify-between gap-3 border-t border-zinc-400/40 pt-2 flex-wrap">
                                                 <div className="text-xs text-zinc-400">
-                                                    {meta.description(item, item.subscription.billing_cycle?.name)}
+                                                    {meta.description}
                                                 </div>
 
                                                 <div className="text-xs text-zinc-400 shrink-0">

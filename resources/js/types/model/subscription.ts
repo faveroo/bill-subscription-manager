@@ -8,6 +8,8 @@ export type Subscription = {
     is_active: boolean;
     last_billing?: string | Date;
     next_billing_date: string;
+    first_due_date?: string | null;
+    installment_count?: number | null;
     billing_cycle?: BillingCycle;
     category?: category;
     service_url: string;

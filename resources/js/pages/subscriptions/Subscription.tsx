@@ -3,7 +3,7 @@ import { Link } from '@/components/ui/Link';
 import type { ReactNode } from 'react';
 import { getSubscriptionIcon } from '@/icons/subscriptionIcons';
 import type { SubscriptionInfoProps } from '@/types/pages/subscriptions';
-import OccurrenceList from '@/components/billing/OccurrenceList';
+import OccurrenceList, { centsLabel } from '@/components/billing/OccurrenceList';
 import MainLayout from '../../layouts/MainLayout';
 
 function formatCurrencyBRL(value: number | string) {
@@ -176,8 +176,13 @@ export default function SubscriptionInfo() {
                         <h2 className="text-xl font-semibold">Cobranças e pagamentos</h2>
                         <p className="mt-1 text-sm text-zinc-400">Previsões e registros informados por você. Não há confirmação bancária automática.</p>
                     </div>
+                    {subscription.installment_count && <p className="border-b border-white/10 px-5 py-3 text-sm text-zinc-400">Compromisso de {subscription.installment_count} parcela(s). As cobranças são registradas individualmente.</p>}
                     <OccurrenceList occurrences={props.occurrences ?? []} linkSubscription={false} />
                 </section>
+                {!!props.priceHistory?.length && <section className="ledger-panel">
+                    <div className="border-b border-white/10 p-5"><h2 className="text-xl font-semibold">Histórico de valores previstos</h2><p className="mt-1 text-sm text-zinc-400">Valores de referência por ciclo; não alteram cobranças já geradas.</p></div>
+                    <ul className="divide-y divide-white/10">{props.priceHistory.map((entry) => <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"><span className="text-zinc-300">A partir da cobrança {entry.effective_index + 1}</span><span className="ledger-amount font-semibold">{centsLabel(entry.amount_cents)}</span></li>)}</ul>
+                </section>}
                 <div className="rounded-xl border border-zinc-700 bg-zinc-800 p-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="text-sm text-zinc-300">Ações</div>

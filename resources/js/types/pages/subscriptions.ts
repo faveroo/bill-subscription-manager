@@ -12,6 +12,7 @@ export type PageProps = {
 export type SubscriptionInfoProps = PageProps & {
     subscription: Subscription;
     occurrences: BillingOccurrence[];
+    priceHistory: { id: number; amount_cents: number; effective_index: number }[];
 };
 
 export type EditSubscriptionPageProps = {
