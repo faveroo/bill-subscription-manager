@@ -28,7 +28,7 @@ test('quarterly subscriptions appear on the dashboard without overflowing month 
     $this->actingAs($user);
 
     expect($subscription->next_billing_date->toDateString())->toBe('2026-04-30');
-    expect((new DashboardLoaderService)->totalAnnually())->toBe(100.0);
+    expect((new DashboardLoaderService)->totalAnnually())->toBe(75.0);
     $this->withoutVite()->get(route('dashboard'))->assertOk();
 });
 

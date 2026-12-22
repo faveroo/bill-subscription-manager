@@ -11,6 +11,8 @@ use App\Http\Requests\SubscriptionRequest;
 use App\Models\BillingHistory;
 use App\Models\Subscription;
 use App\Services\BillingHistoryService;
+use App\Services\BillingLedgerService;
+use Carbon\CarbonImmutable;
 use App\Services\CheckExpiringSubscriptionService;
 use App\Services\SubscriptionService;
 use Carbon\Carbon;
@@ -61,8 +63,11 @@ class SubscriptionController extends Controller
             return redirect()->back()->with('error', 'Erro ao visualizar assinatura');
         }
 
-        $total_paid = $subscription->billingHistories()->where('type', 'A')->sum('amount');
-        $subscription->total_paid = $total_paid;
+        $today = CarbonImmutable::today(config('app.timezone'));
+        app(BillingLedgerService::class)->generateThrough($subscription, $today->endOfMonth());
+        $subscription->total_paid = $subscription->occurrences()->whereNotNull('paid_at')->sum('paid_amount_cents') / 100;
+        $occurrences = $subscription->occurrences()->whereNull('voided_at')->with('subscription')->orderBy('due_date')->get()
+            ->map(fn ($occurrence) => $occurrence->payload($today));
 
         if (!$subscription) {
             return redirect()
@@ -71,7 +76,9 @@ class SubscriptionController extends Controller
         }
 
         return inertia('subscriptions/Subscription', [
-            'subscription' => $subscription
+            'subscription' => $subscription,
+            'occurrences' => $occurrences,
+            'priceHistory' => $subscription->priceHistory()->orderBy('id')->get(),
         ]);
     }
 
