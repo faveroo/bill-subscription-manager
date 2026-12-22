@@ -35,7 +35,7 @@ export default function DashboardPage() {
                     <div className="p-5 sm:p-6">
                         <p className="text-sm font-medium text-zinc-300">Pagamento registrado</p>
                         <p className="ledger-amount mt-3 text-3xl font-semibold text-white sm:text-4xl">{centsLabel(totals.paid_cents)}</p>
-                        <p className="mt-2 text-xs text-zinc-300">Confirmado por você, sem consulta bancária</p>
+                        <p className="mt-2 text-xs text-zinc-300">Confirmado por você para cobranças deste mês</p>
                     </div>
                     <div className="p-5 sm:p-6">
                         <p className="text-sm font-medium text-zinc-400">A vencer (estimativa)</p>

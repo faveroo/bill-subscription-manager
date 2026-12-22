@@ -108,7 +108,7 @@ export default function EditSubscription({
 
                 <div className="rounded-xl border border-white/10 bg-zinc-900/35 p-6 shadow-sm shadow-black/30 ring-1 ring-white/5">
                     <form onSubmit={handleSubmit} className="space-y-5">
-                        <p className="rounded-lg border border-white/10 bg-zinc-800 p-3 text-sm text-zinc-300">Alterações de preço valem apenas para cobranças ainda não geradas. Quando já existem cobranças, o ciclo e a data de referência não podem mudar. A data de referência não confirma pagamento.</p>
+                        <p className="rounded-lg border border-white/10 bg-zinc-800 p-3 text-sm text-zinc-300">Alterações de preço valem somente para cobranças futuras ainda não confirmadas. Vencimentos de hoje, anteriores e pagamentos registrados não são alterados. Quando já existem cobranças, o ciclo e a data de referência não podem mudar.</p>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
                                 <label htmlFor="edit-name" className="mb-1 block text-sm font-medium text-white">
