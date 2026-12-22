@@ -3,6 +3,7 @@ import { Link } from '@/components/ui/Link';
 import type { ReactNode } from 'react';
 import { getSubscriptionIcon } from '@/icons/subscriptionIcons';
 import type { SubscriptionInfoProps } from '@/types/pages/subscriptions';
+import OccurrenceList from '@/components/billing/OccurrenceList';
 import MainLayout from '../../layouts/MainLayout';
 
 function formatCurrencyBRL(value: number) {
@@ -132,14 +133,14 @@ export default function SubscriptionInfo() {
 
                 <div className="grid md:grid-cols-6 gap-5 grid-cols-2">
                     <div className="rounded-xl md:col-span-2 col-span-1 border border-zinc-700 bg-zinc-800 p-4">
-                        <p className="text-sm text-zinc-300">Preço</p>
+                        <p className="text-sm text-zinc-300">Valor estimado por ciclo</p>
                         <p className="mt-1 text-2xl font-semibold text-white">
                             {formatCurrencyBRL(subscription.price)}  <span className="text-zinc-400 text-xs">{subscription.billing_cycle?.name}</span>
                         </p>
                     </div>
 
                     <div className="rounded-xl md:col-span-2 col-span-1 border border-zinc-700 bg-zinc-800 p-4">
-                        <p className="text-sm text-zinc-300">Total pago</p>
+                        <p className="text-sm text-zinc-300">Pago (registro manual)</p>
                         <p className="mt-1 text-2xl font-semibold text-white">
                             {formatCurrencyBRL(subscription.total_paid)} <span className='text-zinc-400 text-xs'>Total</span>
                         </p>
@@ -154,7 +155,7 @@ export default function SubscriptionInfo() {
                         </p>
                     </div>
                     <div className="rounded-xl md:col-span-3 col-span-2 border border-zinc-700 bg-zinc-800 p-4">
-                        <p className="text-sm text-zinc-300">Última cobrança</p>
+                        <p className="text-sm text-zinc-300">Referência de cobrança</p>
                         <p className="mt-1 text-xl font-semibold text-white">
                             {formatted}
                         </p>
@@ -162,7 +163,7 @@ export default function SubscriptionInfo() {
 
                     <div className="rounded-xl border md:col-span-3 col-span-2 border-zinc-700 bg-zinc-800 p-4">
                         <p className="text-sm text-zinc-300">
-                            Próxima cobrança
+                            Próximo vencimento previsto
                         </p>
                         <p className="mt-1 text-2xl font-semibold text-white">
                             {formattedNextBilling}
@@ -170,6 +171,13 @@ export default function SubscriptionInfo() {
                     </div>
                 </div>
 
+                <section className="ledger-panel">
+                    <div className="border-b border-white/10 p-5">
+                        <h2 className="text-xl font-semibold">Cobranças e pagamentos</h2>
+                        <p className="mt-1 text-sm text-zinc-400">Previsões e registros informados por você. Não há confirmação bancária automática.</p>
+                    </div>
+                    <OccurrenceList occurrences={props.occurrences ?? []} linkSubscription={false} />
+                </section>
                 <div className="rounded-xl border border-zinc-700 bg-zinc-800 p-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="text-sm text-zinc-300">Ações</div>

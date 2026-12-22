@@ -1,6 +1,7 @@
 import type { BillingCycle } from '../model/billingCycle';
 import type { category } from '../model/category';
 import type { Subscription } from '../model/subscription';
+import type { BillingOccurrence } from '../model/occurrence';
 import type { History } from '../model/history';
 
 export type PageProps = {
@@ -10,6 +11,7 @@ export type PageProps = {
 
 export type SubscriptionInfoProps = PageProps & {
     subscription: Subscription;
+    occurrences: BillingOccurrence[];
 };
 
 export type EditSubscriptionPageProps = {

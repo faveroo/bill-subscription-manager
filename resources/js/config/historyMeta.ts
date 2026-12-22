@@ -1,4 +1,4 @@
-import { formatCurrencyBRL } from "@/lib/utils";
+import { formatCurrencyBRL } from '@/lib/utils';
 
 type HistoryType = 'R' | 'C' | 'P' | 'A';
 
@@ -10,7 +10,7 @@ export const historyMeta: Record<HistoryType, {
     A: {
         label: 'Assinatura ativada',
         className: 'bg-blue-500/10 text-blue-400',
-        description: (item, billing_cycle) => `A assinatura foi iniciada pagando R$ ${formatCurrencyBRL(item.amount)} ${billing_cycle}.`,
+        description: (item, billing_cycle) => `A assinatura foi ativada. A cobrança de ${formatCurrencyBRL(item.amount)} por ciclo não comprova pagamento.`,
     },
     C: {
         label: 'Assinatura cancelada',
@@ -18,9 +18,9 @@ export const historyMeta: Record<HistoryType, {
         description: () => 'A assinatura foi cancelada e não haverá novas cobranças.',
     },
     P: {
-        label: 'Pagamento realizado',
-        className: 'bg-green-500/10 text-green-400',
-        description: (item) => `Pagamento de R$ ${formatCurrencyBRL(item.amount)} confirmado.`,
+        label: 'Registro legado não confirmado',
+        className: 'bg-amber-500/10 text-amber-200',
+        description: (item) => `Registro histórico de ${formatCurrencyBRL(item.amount)} sem confirmação manual.`,
     },
     R: {
         label: 'Assinatura Reativada',
