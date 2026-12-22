@@ -9,7 +9,8 @@ O Vencilo ajuda a distinguir o que está previsto, vencido sem confirmação e e
 - Cadastro rápido de compromissos recorrentes e parcelas finitas.
 - Agenda, painel de vencimentos e confirmação manual do valor realmente pago.
 - Histórico de preços e cobranças: registros antigos automáticos permanecem identificados como não verificados.
-- Lembretes internos opcionais com fuso horário por conta.
+- Tipos de compromisso, prazos de decisão e lembretes internos opcionais com fuso horário por conta.
+- Relatórios de estimativas e pagamentos confirmados; importação CSV/OFX revisada localmente e exportação CSV/JSON.
 - Interface responsiva em português, com identidade visual documentada em [DESIGN.md](DESIGN.md).
 
 ## Executar localmente
@@ -45,7 +46,8 @@ npm audit
 
 - [Ledger e compatibilidade de histórico](BILLING_LEDGER.md)
 - [Roadmap](docs/roadmap.md)
-- [Sprint 01](docs/sprint-01.md)
+- [Sprint 01](docs/sprint-01.md) · [Sprints 02/03](docs/sprint-02.md)
+- [Importação e exportação privadas](docs/import.md)
 - [Regras de engenharia](AGENTS.md)
 
 Segurança, correção e dados privados antes de conveniência. Não forneça senhas bancárias ou números completos de cartões.
