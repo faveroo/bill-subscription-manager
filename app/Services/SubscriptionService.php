@@ -17,9 +17,10 @@ class SubscriptionService
 {
     public function create(CreateSubscriptionData $data): Subscription
     {
-        $user = User::findOrFail($data->userId);
-
-        return DB::transaction(function () use ($user, $data) {
+        return DB::transaction(function () use ($data) {
+            // Serialize owner-level creation with import overlap checks.
+            // Deliberate manual duplicates are still allowed.
+            $user = User::query()->lockForUpdate()->findOrFail($data->userId);
             $lastBilling = $this->calculateLastBilling(
                 $data->lastBilling,
                 $data->firstDueDate ? null : $data->freeTrialDays

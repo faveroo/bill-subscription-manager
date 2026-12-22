@@ -77,3 +77,10 @@ is indicated. Computation uses grouped SQL sums in 200-commitment chunks and
 jumps missing recurrence calculations near the requested date window rather
 than generating years of history. At most 60 candidate recurrence indices per
 commitment are inspected for a report; no occurrence is written by report GET.
+
+All commitment creation acquires the owner row lock inside its database
+transaction. Import overlap validation takes the same lock, so ordinary creation
+cannot bypass import's owner-scoped concurrency boundary. This does not impose a
+global uniqueness rule on deliberately repeated commitments. True row locking
+needs integration verification on PostgreSQL; SQLite tests exercise functional
+behavior and transaction boundaries, not PostgreSQL concurrent locks.
