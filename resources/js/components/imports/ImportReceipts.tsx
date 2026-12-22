@@ -51,7 +51,7 @@ export default function ImportReceipts({ receipts, disabled, onBusyChange }: Pro
                 body: JSON.stringify({ confirm: true }),
             });
             if (response.status === 409) {
-                setNotice({ error: true, text: 'Nenhum compromisso foi revertido. O lote não atende mais às condições de reversão segura; confira as assinaturas existentes. Alterações, inativações e pagamentos confirmados impedem a operação.' });
+                setNotice({ error: true, text: 'Nenhum compromisso foi revertido. O lote não atende mais às condições de reversão segura; confira os compromissos existentes. Alterações, inativações e pagamentos confirmados impedem a operação.' });
                 setReview(null); setApproved(false);
                 return;
             }
