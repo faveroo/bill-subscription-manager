@@ -23,6 +23,7 @@ class ReviewedImportController extends Controller
     {
         $today = BillingLedgerService::todayFor($request->user());
         return Inertia::render('imports/Index', [
+            'ledgerToday' => $today->toDateString(),
             'minDueDate' => $today->subYears(5)->toDateString(),
             'maxDueDate' => $today->addYears(10)->toDateString(),
             'billingCycles' => BillingCycle::query()->whereIn('name', self::CYCLES)->orderBy('id')->get(['id', 'name']),
