@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
 import type { NewSubscriptionPageProps } from '@/types/pages/subscriptions';
+import CommitmentMetadata, { defaultMetadata } from '@/components/subscriptions/CommitmentMetadata';
 import MainLayout from '../../layouts/MainLayout';
 
 const field = 'h-11 w-full rounded-lg bg-zinc-800 px-3 text-white ring-1 ring-white/10 placeholder:text-zinc-400 focus:ring-2 focus:ring-emerald-500/40';
@@ -16,7 +17,7 @@ export default function NewSubscription({ billingCycles, categories, ledgerToday
         service_url: '',
         login_identifier: '',
         notes: '',
-        installment_count: '',
+        ...defaultMetadata,
     });
     const { data, errors, setData, processing } = form;
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -24,7 +25,10 @@ export default function NewSubscription({ billingCycles, categories, ledgerToday
         form.transform((value) => ({
             ...value,
             category_id: value.category_id || null,
-            installment_count: value.installment_count || null,
+            installment_count: value.commitment_kind === 'installment' ? value.installment_count || null : null,
+            trial_ends_on: value.trial_ends_on || null,
+            renewal_review_on: value.renewal_review_on || null,
+            cancellation_deadline_on: value.cancellation_deadline_on || null,
         }));
         form.post('/subscriptions');
     }
@@ -69,7 +73,7 @@ export default function NewSubscription({ billingCycles, categories, ledgerToday
                             {errorFor('first_due_date')}
                         </div>
                     </div>
-                    <details className="rounded-lg border border-white/10 p-4">
+                    <details className="rounded-lg border border-white/10 p-4" open={Object.keys(errors).some((key) => key !== "name" && key !== "price" && key !== "billing_cycle_id" && key !== "first_due_date") || undefined}>
                         <summary className="min-h-11 cursor-pointer text-sm font-semibold text-emerald-200">Detalhes opcionais</summary>
                         <div className="mt-3 grid gap-5 sm:grid-cols-2">
                             <div>
@@ -78,10 +82,6 @@ export default function NewSubscription({ billingCycles, categories, ledgerToday
                                     <option value="">Sem categoria</option>
                                     {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
                                 </select>{errorFor('category_id')}
-                            </div>
-                            <div>
-                                <label className={label} htmlFor="new-installment_count">Quantidade de parcelas</label>
-                                <input className={field} type="number" min="1" max="600" step="1" id="new-installment_count" placeholder="Sem limite (recorrente)" value={data.installment_count} onChange={(event) => setData('installment_count', event.target.value)} aria-invalid={!!errors.installment_count} />{errorFor('installment_count')}
                             </div>
                             <div>
                                 <label className={label} htmlFor="new-login_identifier">Identificador da conta</label>
@@ -97,6 +97,7 @@ export default function NewSubscription({ billingCycles, categories, ledgerToday
                                 <textarea className={field + ' min-h-24 py-3'} id="new-notes" maxLength={255} value={data.notes} onChange={(event) => setData('notes', event.target.value)} aria-invalid={!!errors.notes} />{errorFor('notes')}
                             </div>
                         </div>
+                        <div className="mt-5 border-t border-white/10 pt-5"><CommitmentMetadata prefix="new" value={data} errors={errors} onChange={(values) => setData((previous) => ({ ...previous, ...values }))} /></div>
                     </details>
                     {Object.keys(errors).length > 0 && <p role="alert" className="text-sm text-rose-200">Revise os campos indicados, inclusive nos detalhes opcionais.</p>}
                     <div className="flex flex-wrap justify-end gap-2 border-t border-white/10 pt-5">

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { getSubscriptionIcon } from '@/icons/subscriptionIcons';
 import type { SubscriptionInfoProps } from '@/types/pages/subscriptions';
 import OccurrenceList, { centsLabel } from '@/components/billing/OccurrenceList';
+import { commitmentLabels, deadlineFields } from '@/components/subscriptions/CommitmentMetadata';
 import MainLayout from '../../layouts/MainLayout';
 
 function formatCurrencyBRL(value: number | string) {
@@ -171,6 +172,11 @@ export default function SubscriptionInfo() {
                     </div>
                 </div>
 
+                <section className="ledger-panel space-y-4 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-semibold">Prazos e condições</h2><p className="mt-1 text-sm text-zinc-400">{commitmentLabels[subscription.commitment_kind ?? (subscription.installment_count ? 'installment' : 'fixed')]}</p></div><Link href={`/subscriptions/${subscription.id}/edit`} variant="secondary">Editar prazos</Link></div>
+                    <dl className="grid gap-4 sm:grid-cols-3">{deadlineFields.map(([key, label]) => <div key={key} className="rounded-lg border border-white/10 p-3"><dt className="text-xs text-zinc-400">{label}</dt><dd className="mt-2 text-sm font-semibold">{subscription[key] ? subscription[key]?.slice(0, 10).split('-').reverse().join('/') : 'Não informado'}</dd></div>)}</dl>
+                    <p className="text-xs text-zinc-400">Datas informadas por você. Nenhum cancelamento ou renovação é realizado pelo Vencilo.</p>
+                </section>
                 <section className="ledger-panel">
                     <div className="border-b border-white/10 p-5">
                         <h2 className="text-xl font-semibold">Cobranças e pagamentos</h2>
