@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\BillingOccurrence;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Notifications\SubscriptionDeadlineApproaching;
 use App\Notifications\SubscriptionExpiring;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,11 @@ use Ramsey\Uuid\Uuid;
 
 class CheckExpiringSubscriptionService
 {
+    private const DEADLINE_FIELDS = [
+        'trial_end' => 'trial_ends_on',
+        'renewal_review' => 'renewal_review_on',
+        'cancellation_deadline' => 'cancellation_deadline_on',
+    ];
     public static function handle(array $daysBefore = [7, 3, 1, 0]): void
     {
         $daysBefore = array_values(array_unique(array_filter(
@@ -23,13 +29,14 @@ class CheckExpiringSubscriptionService
         }
 
         $now = CarbonImmutable::now('UTC');
+        $dateWindow = [
+            $now->subDay()->toDateString(),
+            $now->addDays(max($daysBefore) + 1)->toDateString(),
+        ];
         BillingOccurrence::query()
             ->whereNull('paid_at')
             ->whereNull('voided_at')
-            ->whereBetween('due_date', [
-                $now->subDay()->toDateString(),
-                $now->addDays(max($daysBefore) + 1)->toDateString(),
-            ])
+            ->whereBetween('due_date', $dateWindow)
             ->whereHas('subscription', fn ($q) => $q->where('is_active', true)
                 ->whereHas('user', fn ($q) => $q->where('billing_reminders_enabled', true)))
             ->chunkById(100, function ($occurrences) use ($daysBefore, $now) {
@@ -37,6 +44,61 @@ class CheckExpiringSubscriptionService
                     self::notifyOccurrence($candidate, $daysBefore, $now);
                 }
             });
+
+        // One-shot decision dates are separate from projected charges and never
+        // change subscription state, even when they share a civil date.
+        Subscription::query()->where('is_active', true)
+            ->whereHas('user', fn ($q) => $q->where('billing_reminders_enabled', true))
+            ->where(function ($query) use ($dateWindow) {
+                foreach (self::DEADLINE_FIELDS as $field) {
+                    $query->orWhereBetween($field, $dateWindow);
+                }
+            })->chunkById(100, function ($subscriptions) use ($daysBefore, $now) {
+                foreach ($subscriptions as $subscription) {
+                    self::notifyDeadlines($subscription, $daysBefore, $now);
+                }
+            });
+    }
+
+    private static function leadDays(User $user, string $date, CarbonImmutable $now): int
+    {
+        $today = BillingLedgerService::todayFor($user, $now)->toDateString();
+
+        return (int) CarbonImmutable::parse($today, 'UTC')->diffInDays(
+            CarbonImmutable::parse($date, 'UTC'), false,
+        );
+    }
+
+    private static function notifyDeadlines(Subscription $candidate, array $daysBefore, CarbonImmutable $now): void
+    {
+        DB::transaction(function () use ($candidate, $daysBefore, $now) {
+            // Re-read the current dates and preferences under the domain lock.
+            $subscription = Subscription::query()->whereKey($candidate->id)->lockForUpdate()->first();
+            if (!$subscription || !$subscription->is_active) {
+                return;
+            }
+            $user = User::query()->whereKey($subscription->user_id)->lockForUpdate()->first();
+            if (!$user || !$user->billing_reminders_enabled) {
+                return;
+            }
+            foreach (self::DEADLINE_FIELDS as $kind => $field) {
+                if ($subscription->{$field} === null) {
+                    continue;
+                }
+                $date = CarbonImmutable::parse($subscription->{$field})->toDateString();
+                $lead = self::leadDays($user, $date, $now);
+                if (!in_array($lead, $daysBefore, true)) {
+                    continue;
+                }
+                $id = Uuid::uuid5(Uuid::NAMESPACE_OID, "billing-deadline:{$user->id}:{$subscription->id}:{$kind}:{$date}:{$lead}")->toString();
+                if ($user->notifications()->whereKey($id)->exists()) {
+                    continue;
+                }
+                $notification = new SubscriptionDeadlineApproaching($subscription->id, $subscription->name, $kind, $date, $lead);
+                $notification->id = $id;
+                $user->notifyNow($notification);
+            }
+        }, 3);
     }
 
     private static function notifyOccurrence(BillingOccurrence $candidate, array $daysBefore, CarbonImmutable $now): void
@@ -59,11 +121,8 @@ class CheckExpiringSubscriptionService
                 return;
             }
 
-            $today = $now->setTimezone($user->billing_reminder_timezone)->toDateString();
             $due = CarbonImmutable::parse($occurrence->due_date)->toDateString();
-            $lead = (int) CarbonImmutable::parse($today, 'UTC')->diffInDays(
-                CarbonImmutable::parse($due, 'UTC'), false,
-            );
+            $lead = self::leadDays($user, $due, $now);
             if (!in_array($lead, $daysBefore, true)) {
                 return;
             }

@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\Subscription;
 use App\Services\BillingLedgerService;
-use Carbon\CarbonImmutable;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -20,13 +19,16 @@ class UpdateNextBilling extends Command
 
     public function handle(): int
     {
-        $through = CarbonImmutable::today('America/Sao_Paulo')->addDays(90);
         $processed = 0;
 
-        Subscription::query()
+        Subscription::query()->with('user')
             ->where('is_active', true)
-            ->chunkById(100, function ($subscriptions) use ($through, &$processed) {
+            ->chunkById(100, function ($subscriptions) use (&$processed) {
                 foreach ($subscriptions as $subscription) {
+                    if (!$subscription->user) {
+                        continue;
+                    }
+                    $through = BillingLedgerService::todayFor($subscription->user)->addDays(90);
                     $this->ledger->generateThrough($subscription, $through);
                     $processed++;
                 }
