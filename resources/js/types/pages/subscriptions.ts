@@ -22,6 +22,7 @@ export type EditSubscriptionPageProps = {
 };
 
 export type NewSubscriptionPageProps = {
+    ledgerToday: string;
     billingCycles: BillingCycle[];
     categories: category[];
 };

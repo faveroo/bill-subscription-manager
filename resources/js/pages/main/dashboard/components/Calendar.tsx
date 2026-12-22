@@ -8,8 +8,8 @@ function formatDate(date: Date) {
 
 const labels = { payable: 'Prevista', paid: 'Pagamento registrado', subscription: 'Assinatura' };
 
-export default function MyCalendar({ events }: { events: Record<string, Evento[]> }) {
-    const [date, setDate] = useState(new Date());
+export default function MyCalendar({ events, initialDate = new Date() }: { events: Record<string, Evento[]>; initialDate?: Date }) {
+    const [date, setDate] = useState(initialDate);
     const items = events[formatDate(date)] ?? [];
 
     return (

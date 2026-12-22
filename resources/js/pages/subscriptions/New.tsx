@@ -3,21 +3,14 @@ import type { FormEvent, ReactNode } from 'react';
 import type { NewSubscriptionPageProps } from '@/types/pages/subscriptions';
 import MainLayout from '../../layouts/MainLayout';
 
-function todayInSaoPaulo() {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
-    }).formatToParts(new Date());
-    return ['year', 'month', 'day'].map((kind) => parts.find((part) => part.type === kind)?.value).join('-');
-}
-
 const field = 'h-11 w-full rounded-lg bg-zinc-800 px-3 text-white ring-1 ring-white/10 placeholder:text-zinc-400 focus:ring-2 focus:ring-emerald-500/40';
 const label = 'mb-2 block text-sm font-medium text-white';
 
-export default function NewSubscription({ billingCycles, categories }: NewSubscriptionPageProps) {
+export default function NewSubscription({ billingCycles, categories, ledgerToday }: NewSubscriptionPageProps) {
     const form = useForm({
         name: '',
         price: '',
-        first_due_date: todayInSaoPaulo(),
+        first_due_date: ledgerToday,
         billing_cycle_id: '',
         category_id: '',
         service_url: '',

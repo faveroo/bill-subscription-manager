@@ -12,4 +12,5 @@ export type PageProps = {
     events: Record<string, Evento[]>;
     occurrences: BillingOccurrence[];
     ledgerTotals: LedgerTotals;
+    ledgerToday: string;
 };

@@ -39,7 +39,8 @@ class SubscriptionController extends Controller
     {
         return inertia('subscriptions/New', [
             'billingCycles' => BillingCycle::select('id', 'name')->get(),
-            'categories' => Category::select('id', 'name')->get()
+            'categories' => Category::select('id', 'name')->get(),
+            'ledgerToday' => BillingLedgerService::todayFor(Auth::user())->toDateString()
         ]);
     }
 
