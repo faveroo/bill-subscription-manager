@@ -85,7 +85,7 @@ export default function SubscriptionCard({
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center rounded-full bg-white/5 px-2.5 py-1 text-xs text-zinc-200 ring-1 ring-white/10">
-                            Próxima: {nextBillingShort ?? nextBillingLabel}
+                            Vencimento previsto: {nextBillingShort ?? nextBillingLabel}
                         </span>
                         {subscription.category?.name ? (
                             <span className="inline-flex items-center rounded-full bg-white/5 px-2.5 py-1 text-xs text-zinc-200 ring-1 ring-white/10">

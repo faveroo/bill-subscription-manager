@@ -105,7 +105,7 @@ export default function Assinaturas() {
                             className="h-11 appearance-none rounded-xl bg-zinc-800 px-3 text-white ring-1 ring-white/10 focus:ring-2 focus:ring-white/15 focus:outline-none"
                         >
                             <option value="" className="bg-zinc-900 text-white">
-                                Todos
+                                Todos os ciclos
                             </option>
                             <option
                                 value="Mensal"
@@ -113,6 +113,8 @@ export default function Assinaturas() {
                             >
                                 Mensal
                             </option>
+                            <option value="Semanal" className="bg-zinc-900 text-white">Semanal</option>
+                            <option value="Trimestral" className="bg-zinc-900 text-white">Trimestral</option>
                             <option
                                 value="Anual"
                                 className="bg-zinc-900 text-white"

@@ -20,7 +20,7 @@ export default function History() {
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold text-white">
-                            Histórico da assinatura
+                            Histórico de eventos
                         </h1>
                         <p className="text-zinc-400">
                             {subscription?.name}
@@ -36,11 +36,12 @@ export default function History() {
                 </div>
 
                 {/* Lista */}
+                <p className="text-sm text-zinc-400">Registros legados não comprovam pagamentos.</p>
                 <div className="bg-zinc-800/50 border border-zinc-700 rounded-2xl overflow-hidden">
 
                     {histories.length === 0 ? (
                         <div className="p-6 text-center text-zinc-400">
-                            Nenhuma cobrança registrada.
+                            Nenhum evento registrado.
                         </div>
                     ) : (
                         <ul className="divide-y divide-zinc-700">

@@ -6,7 +6,7 @@ function formatDate(date: Date) {
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 }
 
-const labels = { payable: 'A pagar', paid: 'Pago', subscription: 'Assinatura' };
+const labels = { payable: 'Prevista', paid: 'Pagamento registrado', subscription: 'Assinatura' };
 
 export default function MyCalendar({ events }: { events: Record<string, Evento[]> }) {
     const [date, setDate] = useState(new Date());
@@ -34,7 +34,7 @@ export default function MyCalendar({ events }: { events: Record<string, Evento[]
                     const dayEvents = events[formatDate(day)] ?? [];
                     if (!dayEvents.length) return null;
                     const due = dayEvents.some((event) => event.type === 'payable');
-                    return <span className="mt-1 block truncate text-[10px] font-medium sm:text-xs" title={dayEvents.map((event) => event.label).join(', ')}>{dayEvents.length} {due ? 'a pagar' : 'evento(s)'}</span>;
+                    return <span className="mt-1 block truncate text-[10px] font-medium sm:text-xs" title={dayEvents.map((event) => event.label).join(', ')}>{dayEvents.length} {due ? 'prevista(s)' : 'evento(s)'}</span>;
                 }}
             />
             <div className="mt-5 border-t border-white/10 pt-4" aria-live="polite">
