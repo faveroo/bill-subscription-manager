@@ -133,7 +133,7 @@ class LedgerExportController extends Controller
     {
         // CSV quoting alone does not stop spreadsheet formula interpretation.
         // Protect leading controls, whitespace followed by an operator and Unicode BOM.
-        if (is_string($value) && preg_match('/^(?:[\x00-\x20\x7F]|[\s\p{Z}\x{FEFF}]*[=+@-])/u', $value)) {
+        if (is_string($value) && preg_match('/^(?:[\x00-\x20\x7F]|[\s\p{Z}\x{FEFF}]*[=+@＝＋－＠-])/u', $value)) {
             return "'".$value;
         }
 

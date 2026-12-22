@@ -48,6 +48,9 @@ test('reviewed imports validate every row and reject raw data or ownership field
     $batch['rows'][1]['amount_cents'] = 1;
     $batch['rows'][1]['billing_cycle_id'] = 999999;
     $this->postJson('/imports', $batch)->assertUnprocessable();
+    $largeBatch = reviewedBatch();
+    $largeBatch['rows'] = array_fill(0, 101, $largeBatch['rows'][0]);
+    $this->postJson('/imports', $largeBatch)->assertUnprocessable();
     $batch = reviewedBatch(['user_id' => 999]);
     $this->postJson('/imports', $batch)->assertUnprocessable();
     $batch = reviewedBatch();
@@ -94,6 +97,9 @@ test('export distinguishes actual payment, overdue forecast, future forecast, ca
     expect($records->pluck('currency')->unique()->all())->toBe(['BRL']);
     $csv = $this->get('/exports/ledger?format=csv')->assertOk();
     expect($csv->streamedContent())->toContain("'=SYNTHETIC()")->toContain('legacy_unverified')->toContain('confirmed_payment');
+    $sub->update(['name' => '＝SYNTHETIC()']);
+    $csvFullwidth = $this->get('/exports/ledger?format=csv')->assertOk();
+    expect($csvFullwidth->streamedContent())->toContain("'＝SYNTHETIC()");
 });
 
 test('import mutation uses web request forgery protection', function () {
