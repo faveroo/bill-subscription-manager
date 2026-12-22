@@ -17,13 +17,15 @@ class SubscriptionRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'last_billing' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'price' => ['required', 'regex:/^\d{1,6}(?:\.\d{1,2})?$/D'],
+            'last_billing' => ['required_without:first_due_date', 'nullable', 'date_format:Y-m-d', 'before_or_equal:today', 'after_or_equal:'.today()->subYears(5)->toDateString()],
+            'first_due_date' => ['required_without:last_billing', 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.today()->subYears(5)->toDateString(), 'before_or_equal:'.today()->addYears(10)->toDateString()],
+            'installment_count' => ['nullable', 'integer', 'min:1', 'max:600'],
             'billing_cycle_id' => ['required', 'exists:billing_cycles,id'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'service_url' => ['required', 'string', 'max:255'],
-            'login_identifier' => ['required', 'string', 'max:255'],
-            'notes' => ['required', 'string', 'max:255'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'service_url' => ['nullable', 'string', 'max:255'],
+            'login_identifier' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:255'],
             'free_trial_days' => ['nullable', 'integer', 'min:0', 'max:365'],
         ];
     }

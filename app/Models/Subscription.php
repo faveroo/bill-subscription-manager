@@ -26,7 +26,10 @@ class Subscription extends Model
         //NO BANCO, O CAMPO ESTA COMO SERIVE, TEM QUE AJUSTAR
         'serive_url',
         'login_identifier', 
-        'notes'
+        'notes',
+        'first_due_date',
+        'anchor_day',
+        'installment_count'
     ];
 
     public function casts(): array
@@ -36,6 +39,11 @@ class Subscription extends Model
             'last_billing' => 'date:Y-m-d',
             'next_billing_date' => 'date:Y-m-d',
             'is_active' => 'boolean',
+            'price' => 'decimal:2',
+            'first_due_date' => 'immutable_date:Y-m-d',
+            'anchor_day' => 'integer',
+            'installment_count' => 'integer',
+            'ledger_resume_on' => 'immutable_date:Y-m-d',
         ];
     }
 
@@ -52,6 +60,16 @@ class Subscription extends Model
     public function billingCycle(): BelongsTo
     {
         return $this->belongsTo(BillingCycle::class, 'billing_cycle_id');
+    }
+
+    public function occurrences(): HasMany
+    {
+        return $this->hasMany(BillingOccurrence::class);
+    }
+
+    public function priceHistory(): HasMany
+    {
+        return $this->hasMany(SubscriptionPriceHistory::class);
     }
 
     public function billingHistories(): HasMany
@@ -83,7 +101,9 @@ class Subscription extends Model
     protected static function booted()
     {
         static::saving(function ($subscription) {
-            $subscription->next_billing_date = $subscription->getNextBillingDate();
+            if (!$subscription->first_due_date) {
+                $subscription->next_billing_date = $subscription->getNextBillingDate();
+            }
         });
     }
 }

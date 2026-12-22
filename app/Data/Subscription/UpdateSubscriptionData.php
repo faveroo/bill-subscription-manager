@@ -9,7 +9,7 @@ class UpdateSubscriptionData
 {
     public function __construct(
         public ?string $name = null,
-        public ?float $price = null,
+        public ?string $price = null,
         public ?int $billingCycleId = null,
         public ?string $lastBilling = null,
         public ?int $category = null,
@@ -22,10 +22,10 @@ class UpdateSubscriptionData
 
         return new self(
             name: $validated['name'],
-            price: (float) $validated['price'],
+            price: (string) $validated['price'],
             billingCycleId: (int) $validated['billing_cycle_id'],
             lastBilling: $validated['last_billing'],
-            category: (int) $validated['category_id'],
+            category: isset($validated['category_id']) ? (int) $validated['category_id'] : null,
         );
     }
 
