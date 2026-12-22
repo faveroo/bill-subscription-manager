@@ -74,7 +74,7 @@ class Subscription extends Model
         return match ($billingCycle->name) {
             'Semanal' => $date->addWeek(),
             'Mensal' => $date->addMonthNoOverflow(),
-            'Trimestral' => $date->addMonthNoOverflow(3),
+            'Trimestral' => $date->addMonthsNoOverflow(3),
             'Anual' => $date->addYear(),
             default => throw new \Exception('Ciclo de cobrança desconhecido'),
         };

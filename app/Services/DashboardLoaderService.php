@@ -95,6 +95,7 @@ class DashboardLoaderService
         return match ($cycle) {
             'Semanal' => $date->copy()->addWeek(),
             'Mensal' => $date->copy()->addMonthNoOverflow(),
+            'Trimestral' => $date->copy()->addMonthsNoOverflow(3),
             'Anual' => $date->copy()->addYear(),
         };
     }
