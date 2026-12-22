@@ -13,4 +13,6 @@ export type PageProps = {
     occurrences: BillingOccurrence[];
     ledgerTotals: LedgerTotals;
     ledgerToday: string;
+    decisionDeadlines: { subscription_id: number; name: string; kind: 'trial_end' | 'renewal_review' | 'cancellation_deadline'; due_date: string; status: 'pending' | 'overdue' }[];
+    decisionDeadlinesTruncated: boolean;
 };

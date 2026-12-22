@@ -13,6 +13,8 @@ export default function DashboardPage() {
     const paid = occurrences.filter((item) => item.status === 'paid');
     const totals = props.ledgerTotals ?? { paid_cents: 0, pending_cents: 0, overdue_cents: 0 };
     const userName = props.auth?.user?.name;
+    const deadlineLabels = { trial_end: "Fim do teste grátis", renewal_review: "Revisar renovação", cancellation_deadline: "Prazo de cancelamento" };
+    const deadlines = props.decisionDeadlines ?? [];
     const civilDate = parseDateOnly(props.ledgerToday) ?? new Date();
     const month = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(civilDate);
 
@@ -53,6 +55,12 @@ export default function DashboardPage() {
             </section>
             <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
                 <div className="min-w-0 space-y-5">
+                    <section className="ledger-panel">
+                        <div className="border-b border-white/10 p-5"><h2 className="text-xl font-semibold">Decisões e prazos</h2><p className="mt-1 text-sm text-zinc-400">Datas informadas por você: próximos 30 dias e prazos anteriores que ainda constam no compromisso.</p></div>
+                        {deadlines.length ? <ul className="divide-y divide-white/10">{deadlines.map((deadline) => <li key={`${deadline.subscription_id}-${deadline.kind}-${deadline.due_date}`} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"><div className="min-w-0"><p className="text-sm font-semibold break-words">{deadline.name}</p><p className="mt-1 text-sm text-zinc-300">{deadlineLabels[deadline.kind]} · {deadline.due_date.split('-').reverse().join('/')}</p><p className={`mt-1 text-xs ${deadline.status === 'overdue' ? 'text-rose-200' : 'text-zinc-400'}`}>{deadline.status === 'overdue' ? 'Data passou: confira a situação' : 'Data planejada'}</p></div><Link href={`/subscriptions/${deadline.subscription_id}`} className="ledger-secondary">Revisar compromisso</Link></li>)}</ul> : <p className="p-5 text-sm text-zinc-400">Nenhum prazo de decisão informado para revisar agora. Adicione datas nos detalhes da assinatura.</p>}
+                        {props.decisionDeadlinesTruncated && <p className="border-t border-white/10 p-4 text-xs text-zinc-400">Exibindo os primeiros 100 prazos. Consulte as outras assinaturas para revisar suas datas.</p>}
+                        <p className="border-t border-white/10 px-5 py-3 text-xs text-zinc-400">O Vencilo não cancela, renova ou verifica contratos automaticamente.</p>
+                    </section>
                     <section className="ledger-panel">
                         <div className="border-b border-white/10 p-5">
                             <h2 className="text-xl font-semibold text-white">Precisa de atenção</h2>
