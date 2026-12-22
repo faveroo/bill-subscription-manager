@@ -14,6 +14,10 @@ function reminderSubscription(User $user, bool $active = true): Subscription
         'price' => '12.34',
         'billing_cycle_id' => BillingCycle::where('name', 'Mensal')->firstOrFail()->id,
         'last_billing' => '2026-01-31',
+        'first_due_date' => '2026-01-31',
+        'next_billing_date' => '2026-01-31',
+        'anchor_day' => 31,
+        'notes' => '',
         'is_active' => $active,
     ]);
 }
