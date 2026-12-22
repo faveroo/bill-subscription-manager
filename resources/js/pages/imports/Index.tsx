@@ -1,12 +1,13 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { canonicalBatch, type ImportRow, type ImportBatch as Batch } from '@/lib/imports/batch';
+import ImportReceipts, { type ImportReceipt } from '@/components/imports/ImportReceipts';
 import MainLayout from '../../layouts/MainLayout';
 import { candidatesFromTransactions, dateIso, MAX_BYTES, parseAmount, parseCsv, parseOfx, type Candidate, type ParsedTransactions } from '@/lib/imports/transactions';
 
 type Cycle = { id: number; name: string };
-type Props = { billingCycles: Cycle[]; minDueDate: string; maxDueDate: string; ledgerToday: string };
+type Props = { billingCycles: Cycle[]; minDueDate: string; maxDueDate: string; ledgerToday: string; importBatches: ImportReceipt[] };
 type Draft = Candidate & { selected: boolean; amount: string; cycleId: string };
 type Result = { imported_count: number; subscription_ids: number[]; replayed: boolean };
 const MAX_BATCH = 100;
@@ -20,7 +21,7 @@ function labelDate(date: string) {
     return date.split('-').reverse().join('/');
 }
 
-export default function Imports({ billingCycles, minDueDate, maxDueDate, ledgerToday }: Props) {
+export default function Imports({ billingCycles, minDueDate, maxDueDate, ledgerToday, importBatches }: Props) {
     const [sign, setSign] = useState<'positive' | 'negative'>('negative');
     const [drafts, setDrafts] = useState<Draft[]>([]);
     const [stats, setStats] = useState<Pick<ParsedTransactions, 'issues' | 'ignored'> & { count: number } | null>(null);
@@ -28,12 +29,13 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate, ledgerT
     const [error, setError] = useState('');
     const [success, setSuccess] = useState<Result | null>(null);
     const [busy, setBusy] = useState(false);
+    const [reversalBusy, setReversalBusy] = useState(false);
     const [pendingBatch, setPendingBatch] = useState<Batch | null>(null);
     const [pastApproved, setPastApproved] = useState(false);
     const [conflict, setConflict] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
     const selected = drafts.filter((draft) => draft.selected);
-    const locked = busy || pendingBatch !== null;
+    const locked = busy || reversalBusy || pendingBatch !== null;
     const includesPast = selected.some((draft) => draft.first_due_date && draft.first_due_date < ledgerToday);
     useEffect(() => {
         if (!pendingBatch) return;
@@ -110,8 +112,15 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate, ledgerT
                 return;
             }
             if (response.status === 409) {
+                const data = await response.json().catch(() => null) as { status?: string } | null;
+                if (data?.status === 'reversed') {
+                    setPendingBatch(null); setConflict(false);
+                    setError('Este lote foi revertido anteriormente. Nenhum compromisso foi recriado. Consulte os recibos abaixo.');
+                    router.reload({ only: ['importBatches'] });
+                    return;
+                }
                 setPendingBatch(null); setConflict(true);
-                setError('Nenhum novo compromisso foi cadastrado: há um conflito com um lote anterior ou compromisso existente. Verifique as assinaturas, desmarque conflitos e revise a seleção. Cadastre manualmente uma duplicata que seja intencional.');
+                setError('Nenhum novo compromisso foi cadastrado: há um conflito com um lote anterior ou compromisso existente. Verifique os compromissos, desmarque conflitos e revise a seleção. Cadastre manualmente uma duplicata que seja intencional.');
                 return;
             }
             if (!response.ok) {
@@ -121,6 +130,7 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate, ledgerT
             const result = await response.json() as Result;
             if (!Number.isInteger(result.imported_count) || !Array.isArray(result.subscription_ids) || typeof result.replayed !== 'boolean') throw new Error('Resposta incompatível');
             setSuccess(result); setPendingBatch(null); setDrafts([]); setStats(null); setPage(0);
+            router.reload({ only: ['importBatches'] });
         } catch {
             setError('A conexão foi interrompida. O lote pode ter sido recebido: tente novamente com o mesmo identificador para evitar duplicar registros.');
         } finally { setBusy(false); }
@@ -187,8 +197,9 @@ export default function Imports({ billingCycles, minDueDate, maxDueDate, ledgerT
                         <button className="ledger-primary" disabled={locked || selected.length === 0 || (includesPast && !pastApproved)} type="button" onClick={confirm}>Confirmar importação ({selected.length})</button>
                     </div>
                 </section>}
-                {error && <div className="ledger-panel p-4" role="alert"><p className="text-sm text-rose-200">{error}</p>{pendingBatch && !conflict && <button type="button" className="ledger-secondary mt-3" disabled={busy} onClick={() => void send(pendingBatch)}>Tentar novamente com o mesmo lote</button>}{conflict && <div className="mt-3 flex flex-wrap gap-2"><a href="/subscriptions" target="_blank" rel="noopener noreferrer" className="ledger-secondary">Verificar assinaturas existentes</a><button type="button" className="ledger-secondary" onClick={() => { if (window.confirm('Você já verificou os compromissos existentes? Esta ação descarta a revisão local sem criar nada.')) { setPendingBatch(null); setConflict(false); setDrafts([]); setStats(null); setError(''); } }}>Descartar revisão local</button></div>}</div>}
-                {success && <section className="ledger-panel space-y-3 p-5" role="status"><h2 className="text-xl font-semibold text-emerald-200">Importação concluída</h2><p className="text-sm">{success.imported_count} compromisso(s) cadastrado(s). {success.replayed ? 'O lote já havia sido processado; nenhum registro duplicado foi criado.' : 'Nenhum pagamento foi confirmado.'}</p><Link href="/subscriptions" className="ledger-primary">Ver assinaturas</Link></section>}
+                {error && <div className="ledger-panel p-4" role="alert"><p className="text-sm text-rose-200">{error}</p>{pendingBatch && !conflict && <button type="button" className="ledger-secondary mt-3" disabled={busy} onClick={() => void send(pendingBatch)}>Tentar novamente com o mesmo lote</button>}{conflict && <div className="mt-3 flex flex-wrap gap-2"><a href="/subscriptions" target="_blank" rel="noopener noreferrer" className="ledger-secondary">Verificar compromissos existentes</a><button type="button" className="ledger-secondary" onClick={() => { if (window.confirm('Você já verificou os compromissos existentes? Esta ação descarta a revisão local sem criar nada.')) { setPendingBatch(null); setConflict(false); setDrafts([]); setStats(null); setError(''); } }}>Descartar revisão local</button></div>}</div>}
+                {success && <section className="ledger-panel space-y-3 p-5" role="status"><h2 className="text-xl font-semibold text-emerald-200">Importação concluída</h2><p className="text-sm">{success.imported_count} compromisso(s) cadastrado(s). {success.replayed ? 'O lote já havia sido processado; nenhum registro duplicado foi criado.' : 'Nenhum pagamento foi confirmado.'}</p><Link href="/subscriptions" className="ledger-primary">Ver compromissos</Link></section>}
+                <ImportReceipts receipts={importBatches} disabled={busy || pendingBatch !== null} onBusyChange={setReversalBusy} />
                 <section className="ledger-panel flex flex-wrap items-center justify-between gap-3 p-5"><div><h2 className="font-semibold">Exportar meus dados</h2><p className="mt-1 text-sm text-zinc-400">Registros previstos e confirmados, identificados por origem e situação.</p></div><div className="flex flex-wrap gap-2"><a href="/exports/ledger?format=csv" className="ledger-secondary">Baixar CSV</a><a href="/exports/ledger?format=json" className="ledger-secondary">Baixar JSON</a></div></section>
             </div>
         </>
