@@ -44,3 +44,5 @@ Route::middleware('auth')->group(function () {
 
     Route::inertia('/profile', 'profile/Index')->name('profile.index');
 });
+
+require __DIR__.'/imports.php';
