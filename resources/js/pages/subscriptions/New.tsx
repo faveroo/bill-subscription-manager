@@ -22,32 +22,19 @@ function formatDateBR(date: Date) {
 
 function addBillingCycle(lastBilling: Date, billingCycleName: string, freeTrialDays: number) {
     const normalized = billingCycleName.trim().toLowerCase();
-
-    if (normalized.includes('mensal')) {
-        return new Date(
-            lastBilling.getFullYear(),
-            lastBilling.getMonth() + 1,
-            lastBilling.getDate() + freeTrialDays,
-        );
+    const base = new Date(lastBilling.getFullYear(), lastBilling.getMonth(), lastBilling.getDate() + freeTrialDays);
+    if (normalized === 'semanal') {
+        base.setDate(base.getDate() + 7);
+        return base;
     }
-
-    if (normalized.includes('anual')) {
-        return new Date(
-            lastBilling.getFullYear() + 1,
-            lastBilling.getMonth(),
-            lastBilling.getDate() + freeTrialDays,
-        );
-    }
-
-    if (normalized.includes('semanal')) {
-        return new Date(
-            lastBilling.getFullYear(),
-            lastBilling.getMonth(),
-            lastBilling.getDate() + 7 + freeTrialDays,
-        );
-    }
-
-    return null;
+    const months = normalized === 'mensal' ? 1 : normalized === 'trimestral' ? 3 : normalized === 'anual' ? 12 : 0;
+    if (!months) return null;
+    const day = base.getDate();
+    base.setDate(1);
+    base.setMonth(base.getMonth() + months);
+    const lastDay = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+    base.setDate(Math.min(day, lastDay));
+    return base;
 }
 
 function getTodayIsoDateInSaoPaulo() {
@@ -66,7 +53,6 @@ export default function NewSubscription({
         last_billing: getTodayIsoDateInSaoPaulo(),
         billing_cycle_id: '',
         category_id: '',
-        has_free_trial: false, //CAMPO NAO EXISTE NO BACKEND E NEM NO BANCO, VER SE DEVE ADICIONAR
         free_trial_days: '',
         service_url: '',
         login_identifier: '',
@@ -100,10 +86,10 @@ export default function NewSubscription({
             return null;
         }
 
-        const trialDays = data.has_free_trial && data.free_trial_days ? Number(data.free_trial_days) : 0;
+        const trialDays = data.free_trial_days ? Number(data.free_trial_days) : 0;
 
-        if (trialDays > 9999) {
-            return 'Data inválida (valor muito alto)';
+        if (!Number.isInteger(trialDays) || trialDays < 0 || trialDays > 365) {
+            return 'Informe de 0 a 365 dias';
         }
 
         const nextBilling = addBillingCycle(lastBilling, cycle.name, trialDays);
@@ -113,7 +99,7 @@ export default function NewSubscription({
         }
 
         return formatDateBR(nextBilling);
-    }, [billingCycles, data.billing_cycle_id, data.last_billing, data.has_free_trial, data.free_trial_days]);
+    }, [billingCycles, data.billing_cycle_id, data.last_billing, data.free_trial_days]);
 
     function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -133,7 +119,7 @@ export default function NewSubscription({
                         >
                             Voltar
                         </Link>
-                        <h1 className="mt-3 truncate text-2xl font-semibold tracking-tight text-white">
+                        <h1 className="mt-3 truncate text-3xl font-semibold tracking-tight text-white">
                             Nova assinatura
                         </h1>
                         <p className="mt-1 text-sm text-zinc-400">
@@ -154,14 +140,14 @@ export default function NewSubscription({
                     )}
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-zinc-900/35 p-6 shadow-sm shadow-black/30 ring-1 ring-white/5">
+                <div className="ledger-panel p-4 sm:p-6">
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                             <div className="sm:col-span-2">
-                                <label className="mb-1 block text-sm font-medium text-white">
+                                <label htmlFor="new-free_trial_days" htmlFor="new-last_billing" htmlFor="new-billing_cycle_id" htmlFor="new-notes" htmlFor="new-category_id" htmlFor="new-price" htmlFor="new-service_url" htmlFor="new-login_identifier" htmlFor="new-name" className="mb-1 block text-sm font-medium text-white">
                                     Nome
                                 </label>
-                                <input
+                                <input id="new-free_trial_days" aria-invalid={!!errors.free_trial_days} id="new-last_billing" aria-invalid={!!errors.last_billing} id="new-billing_cycle_id" aria-invalid={!!errors.billing_cycle_id} id="new-notes" aria-invalid={!!errors.notes} id="new-category_id" aria-invalid={!!errors.category_id} id="new-price" aria-invalid={!!errors.price} id="new-service_url" aria-invalid={!!errors.service_url} id="new-login_identifier" aria-invalid={!!errors.login_identifier} id="new-name" aria-invalid={!!errors.name}
                                     type="text"
                                     placeholder="Nome da assinatura (Ex: Netflix, Spotify)"
                                     value={data.name}
@@ -205,11 +191,11 @@ export default function NewSubscription({
 
                             <div className='sm:col-span-4'>
                                 <label className="mb-1 block text-sm font-medium text-white">
-                                    URL do serivço
+                                    URL do serviço
                                 </label>
                                 <input
                                     type="text"
-                                    placeholder="Ex: Netflix"
+                                    placeholder="https://exemplo.com"
                                     value={data.service_url}
                                     onChange={(e) =>
                                         setData('service_url', e.target.value)
@@ -288,7 +274,7 @@ export default function NewSubscription({
                                 </label>
                                 <textarea
                                     rows={3}
-                                    placeholder="..."
+                                    placeholder="Informações úteis sobre a assinatura"
                                     value={data.notes}
                                     onChange={(e) =>
                                         setData('notes', e.target.value)
@@ -363,12 +349,12 @@ export default function NewSubscription({
 
                             <div>
                                 <label className="flex items-center gap-2 mb-1 block text-sm font-medium text-white">
-                                    Período de teste?
+                                    Teste grátis (dias)
                                 </label>
                                 <input
                                     type="number"
                                     min="0"
-                                    max="9999"
+                                    max="365"
                                     value={data.free_trial_days}
                                     placeholder='Ex: 7'
                                     onChange={(e) =>
@@ -386,10 +372,10 @@ export default function NewSubscription({
                             <div className='sm:col-span-4'>
                                 {nextBillingPreview ? (
                                     <>
-                                        <label htmlFor="next-billing-preview" className="mb-1 block text-sm font-medium text-white">
-                                            Preview
-                                        </label>
-                                        <div className="inline-flex w-full items-center justify-between rounded-xl bg-white/5 px-3 py-3 ring-1 ring-white/10">
+                                        <p className="mb-1 block text-sm font-medium text-white">
+                                            Prévia
+                                        </p>
+                                        <div className="flex w-full items-center justify-between rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-4 py-3">
                                             <div className="text-sm text-zinc-300">
                                                 Próxima cobrança
                                             </div>
@@ -413,7 +399,7 @@ export default function NewSubscription({
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="inline-flex w-full items-center justify-center rounded-xl bg-sky-500/20 px-4 py-2 text-sm font-medium text-sky-100 ring-1 ring-sky-500/25 transition-colors hover:bg-sky-500/25 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                                className="ledger-primary w-full sm:w-auto"
                             >
                                 {processing
                                     ? 'Salvando…'
