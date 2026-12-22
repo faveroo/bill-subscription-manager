@@ -6,7 +6,7 @@ export default function MainLayout({ children }: PropsWithChildren) {
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
     return (
-        <div className="flex h-screen bg-zinc-700 overflow-hidden">
+        <div className="ledger-shell flex h-dvh bg-zinc-700 overflow-hidden">
             <Sidebar
                 isMobileOpen={isMobileSidebarOpen}
                 onClose={() => setIsMobileSidebarOpen(false)}
@@ -15,8 +15,8 @@ export default function MainLayout({ children }: PropsWithChildren) {
             <div className="flex-1 flex flex-col min-w-0">
                 <Header onOpenSidebar={() => setIsMobileSidebarOpen(true)} />
 
-                <main className="p-4 md:p-6 bg-zinc-700 overflow-y-auto flex-1">
-                    {children}
+                <main className="px-4 py-6 md:px-8 md:py-8 bg-zinc-700 overflow-y-auto flex-1">
+                    <div className="ledger-content">{children}</div>
                 </main>
             </div>
         </div>

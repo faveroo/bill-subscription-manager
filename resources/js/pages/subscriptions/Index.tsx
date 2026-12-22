@@ -70,15 +70,15 @@ export default function Assinaturas() {
         <>
             <Head title="Assinaturas" />
 
-            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <h1 className="text-2xl font-semibold tracking-tight text-white">
-                    Minhas Assinaturas
+            <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <h1 className="text-3xl font-semibold tracking-tight text-white">
+                    Minhas assinaturas
                 </h1>
                 <Link
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white ring-1 ring-white/10 transition-colors hover:bg-white/10"
+                    className="ledger-primary"
                     href="/subscriptions/new"
                 >
-                    +
+                    <span aria-hidden="true" className="text-xl leading-none">+</span> Nova assinatura
                 </Link>
             </div>
 
@@ -86,16 +86,18 @@ export default function Assinaturas() {
                 <p className="text-gray-400">Nenhuma assinatura encontrada.</p>
             ) : (
                 <>
-                    <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                    <div className="ledger-panel mb-5 grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                         <input
                             type="text"
                             placeholder="Buscar por nome"
+                            aria-label="Buscar por nome"
                             value={nameFilter}
                             onChange={(e) => setNameFilter(e.target.value)}
                             className="h-11 rounded-xl bg-zinc-800 px-3 text-white ring-1 ring-white/10 placeholder:text-zinc-400 focus:ring-2 focus:ring-white/15 focus:outline-none"
                         />
 
                         <select
+                            aria-label="Ciclo de cobrança"
                             value={billingCycleFilter}
                             onChange={(e) =>
                                 setBillingCycleFilter(e.target.value)
@@ -121,12 +123,14 @@ export default function Assinaturas() {
 
                         <input
                             type="date"
+                            aria-label="Próximo vencimento"
                             value={dateFilter}
                             onChange={(e) => setDateFilter(e.target.value)}
                             className="h-11 rounded-xl bg-zinc-800 px-3 text-white ring-1 ring-white/10 focus:ring-2 focus:ring-white/15 focus:outline-none"
                         />
 
                         <select
+                            aria-label="Categoria"
                             value={categoryFilter}
                             onChange={(e) =>
                                 setCategoryFilter(e.target.value)
@@ -156,7 +160,7 @@ export default function Assinaturas() {
                                 className="h-5 w-5 rounded border-gray-300 accent-zinc-800 shrink-0"
                             />
 
-                            <span className="text-white whitespace-nowrap">Somente ativas?</span>
+                            <span className="text-white whitespace-nowrap">Somente ativas</span>
                         </label>
                     </div>
 
