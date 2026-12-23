@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import type { EditSubscriptionPageProps } from '@/types/pages/subscriptions';
 import CommitmentMetadata, { defaultMetadata } from '@/components/subscriptions/CommitmentMetadata';
 import MainLayout from '../../layouts/MainLayout';
+import FormFieldError from '@/components/ui/FormFieldError';
 
 export default function EditSubscription({
     subscription,
@@ -122,7 +123,7 @@ export default function EditSubscription({
                                 <label htmlFor="edit-name" className="mb-1 block text-sm font-medium text-white">
                                     Nome
                                 </label>
-                                <input id="edit-name" aria-invalid={!!errors.name}
+                                <input id="edit-name" aria-invalid={!!errors.name} aria-describedby={errors.name ? 'edit-error-name' : undefined}
                                     type="text"
                                     value={data.name}
                                     onChange={(e) =>
@@ -130,18 +131,14 @@ export default function EditSubscription({
                                     }
                                     className={fieldClass(!!errors.name)}
                                 />
-                                {errors.name ? (
-                                    <p className="mt-1 text-sm text-rose-200">
-                                        {errors.name}
-                                    </p>
-                                ) : null}
+                                <FormFieldError id="edit-error-name" className="mt-1 text-sm text-rose-200" message={errors.name} />
                             </div>
 
                             <div>
                                 <label htmlFor="edit-price" className="mb-1 block text-sm font-medium text-white">
                                     Preço (R$)
                                 </label>
-                                <input id="edit-price" aria-invalid={!!errors.price}
+                                <input id="edit-price" aria-invalid={!!errors.price} aria-describedby={errors.price ? 'edit-error-price' : undefined}
                                     type="number"
                                     inputMode="decimal"
                                     step="0.01"
@@ -151,18 +148,14 @@ export default function EditSubscription({
                                     }
                                     className={fieldClass(!!errors.price)}
                                 />
-                                {errors.price ? (
-                                    <p className="mt-1 text-sm text-rose-200">
-                                        {errors.price}
-                                    </p>
-                                ) : null}
+                                <FormFieldError id="edit-error-price" className="mt-1 text-sm text-rose-200" message={errors.price} />
                             </div>
 
                             <div>
                                 <label htmlFor="edit-category_id" className="mb-1 block text-sm font-medium text-white">
                                     Categoria
                                 </label>
-                                <select id="edit-category_id" aria-invalid={!!errors.category_id}
+                                <select id="edit-category_id" aria-invalid={!!errors.category_id} aria-describedby={errors.category_id ? 'edit-error-category_id' : undefined}
                                     value={data.category_id}
                                     onChange={(e) =>
                                         setData('category_id', e.target.value)
@@ -188,18 +181,14 @@ export default function EditSubscription({
                                         </option>
                                     ))}
                                 </select>
-                                {errors.category_id ? (
-                                    <p className="mt-1 text-sm text-rose-200">
-                                        {errors.category_id}
-                                    </p>
-                                ) : null}
+                                <FormFieldError id="edit-error-category_id" className="mt-1 text-sm text-rose-200" message={errors.category_id} />
                             </div>
 
                             <div>
                                 <label htmlFor="edit-billing_cycle_id" className="mb-1 block text-sm font-medium text-white">
                                     Ciclo de cobrança
                                 </label>
-                                <select id="edit-billing_cycle_id" aria-invalid={!!errors.billing_cycle_id}
+                                <select id="edit-billing_cycle_id" aria-invalid={!!errors.billing_cycle_id} aria-describedby={errors.billing_cycle_id ? 'edit-error-billing_cycle_id' : undefined}
                                     value={data.billing_cycle_id}
                                     onChange={(e) =>
                                         setData(
@@ -228,18 +217,14 @@ export default function EditSubscription({
                                         </option>
                                     ))}
                                 </select>
-                                {errors.billing_cycle_id ? (
-                                    <p className="mt-1 text-sm text-rose-200">
-                                        {errors.billing_cycle_id}
-                                    </p>
-                                ) : null}
+                                <FormFieldError id="edit-error-billing_cycle_id" className="mt-1 text-sm text-rose-200" message={errors.billing_cycle_id} />
                             </div>
 
                             <div>
                                 <label htmlFor="edit-last_billing" className="mb-1 block text-sm font-medium text-white">
                                     Data de referência
                                 </label>
-                                <input id="edit-last_billing" aria-invalid={!!errors.last_billing}
+                                <input id="edit-last_billing" aria-invalid={!!errors.last_billing} aria-describedby={errors.last_billing ? 'edit-error-last_billing' : undefined}
                                     type="date"
                                     value={data.last_billing}
                                     onChange={(e) =>
@@ -247,11 +232,7 @@ export default function EditSubscription({
                                     }
                                     className={fieldClass(!!errors.last_billing)}
                                 />
-                                {errors.last_billing ? (
-                                    <p className="mt-1 text-sm text-rose-200">
-                                        {errors.last_billing}
-                                    </p>
-                                ) : null}
+                                <FormFieldError id="edit-error-last_billing" className="mt-1 text-sm text-rose-200" message={errors.last_billing} />
                             </div>
                         </div>
 

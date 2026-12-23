@@ -1,4 +1,6 @@
 import { useForm, Link } from "@inertiajs/react";
+import AuthInput from "@/components/ui/AuthInput";
+import AuthErrors from "@/components/ui/AuthErrors";
 
 
 export default function LoginForm() {
@@ -23,24 +25,24 @@ export default function LoginForm() {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full">
             <h2 className="text-3xl font-bold text-white mb-2 text-center md:text-left">Acessar conta</h2>
 
-            <input
+            <AuthInput
                 type="email"
                 value={data.email}
                 onChange={e => setData('email', e.target.value)}
                 autoComplete="email"
                 aria-label="E-mail"
                 placeholder="E-mail"
-                className={`bg-zinc-800 text-white rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-stone-500 transition-colors ${errors.email ? 'ring-2 ring-red-500' : ''}`}
+                error={errors.email}
             />
 
-            <input
+            <AuthInput
                 type="password"
                 value={data.password}
                 onChange={e => setData('password', e.target.value)}
                 autoComplete="current-password"
                 aria-label="Senha"
                 placeholder="Senha"
-                className={`bg-zinc-800 text-white rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-stone-500 transition-colors ${errors.password ? 'ring-2 ring-red-500' : ''}`}
+                error={errors.password}
             />
 
             <button
@@ -51,15 +53,7 @@ export default function LoginForm() {
                 Entrar
             </button>
 
-            <div className="mt-2">
-                {Object.values(errors).length > 0 && (
-                    <div role="alert" className="text-rose-200 text-sm mt-1 space-y-1">
-                        {Object.values(errors).map((error, index) => (
-                            <p key={index}>{error}</p>
-                        ))}
-                    </div>
-                )}
-            </div>
+            <AuthErrors errors={Object.values(errors).filter((error): error is string => typeof error === 'string')} />
 
 
 

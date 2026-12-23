@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import type { NewSubscriptionPageProps } from '@/types/pages/subscriptions';
 import CommitmentMetadata, { defaultMetadata } from '@/components/subscriptions/CommitmentMetadata';
 import MainLayout from '../../layouts/MainLayout';
+import FormFieldError from '@/components/ui/FormFieldError';
 
 const field = 'h-11 w-full rounded-lg bg-zinc-800 px-3 text-white ring-1 ring-white/10 placeholder:text-zinc-400 focus:ring-2 focus:ring-emerald-500/40';
 const label = 'mb-2 block text-sm font-medium text-white';
@@ -34,7 +35,7 @@ export default function NewSubscription({ billingCycles, categories, ledgerToday
     }
 
     function errorFor(key: keyof typeof data) {
-        return errors[key] ? <p className="mt-2 text-sm text-rose-200" id={`error-${key}`} role="alert">{errors[key]}</p> : null;
+        return <FormFieldError id={`error-${key}`} message={errors[key]} />;
     }
 
     return (
@@ -78,23 +79,23 @@ export default function NewSubscription({ billingCycles, categories, ledgerToday
                         <div className="mt-3 grid gap-5 sm:grid-cols-2">
                             <div>
                                 <label className={label} htmlFor="new-category_id">Categoria</label>
-                                <select className={field} id="new-category_id" value={data.category_id} onChange={(event) => setData('category_id', event.target.value)} aria-invalid={!!errors.category_id}>
+                                <select className={field} id="new-category_id" value={data.category_id} onChange={(event) => setData('category_id', event.target.value)} aria-invalid={!!errors.category_id} aria-describedby={errors.category_id ? 'error-category_id' : undefined}>
                                     <option value="">Sem categoria</option>
                                     {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
                                 </select>{errorFor('category_id')}
                             </div>
                             <div>
                                 <label className={label} htmlFor="new-login_identifier">Identificador da conta</label>
-                                <input className={field} id="new-login_identifier" value={data.login_identifier} onChange={(event) => setData('login_identifier', event.target.value)} placeholder="E-mail ou nome de usuário" maxLength={255} aria-invalid={!!errors.login_identifier} />{errorFor('login_identifier')}
+                                <input className={field} id="new-login_identifier" value={data.login_identifier} onChange={(event) => setData('login_identifier', event.target.value)} placeholder="E-mail ou nome de usuário" maxLength={255} aria-invalid={!!errors.login_identifier} aria-describedby={errors.login_identifier ? 'error-login_identifier' : undefined} />{errorFor('login_identifier')}
                                 <p className="mt-1 text-xs text-zinc-400">Nunca informe sua senha.</p>
                             </div>
                             <div>
                                 <label className={label} htmlFor="new-service_url">URL do serviço</label>
-                                <input className={field} type="url" maxLength={255} id="new-service_url" placeholder="https://exemplo.com" value={data.service_url} onChange={(event) => setData('service_url', event.target.value)} aria-invalid={!!errors.service_url} />{errorFor('service_url')}
+                                <input className={field} type="url" maxLength={255} id="new-service_url" placeholder="https://exemplo.com" value={data.service_url} onChange={(event) => setData('service_url', event.target.value)} aria-invalid={!!errors.service_url} aria-describedby={errors.service_url ? 'error-service_url' : undefined} />{errorFor('service_url')}
                             </div>
                             <div className="sm:col-span-2">
                                 <label className={label} htmlFor="new-notes">Observações</label>
-                                <textarea className={field + ' min-h-24 py-3'} id="new-notes" maxLength={255} value={data.notes} onChange={(event) => setData('notes', event.target.value)} aria-invalid={!!errors.notes} />{errorFor('notes')}
+                                <textarea className={field + ' min-h-24 py-3'} id="new-notes" maxLength={255} value={data.notes} onChange={(event) => setData('notes', event.target.value)} aria-invalid={!!errors.notes} aria-describedby={errors.notes ? 'error-notes' : undefined} />{errorFor('notes')}
                             </div>
                         </div>
                         <div className="mt-5 border-t border-white/10 pt-5"><CommitmentMetadata prefix="new" value={data} errors={errors} onChange={(values) => setData((previous) => ({ ...previous, ...values }))} /></div>
