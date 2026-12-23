@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Services\DashboardLoaderService;
 
 class MainController extends Controller
 {
-    public function dashboard()
+    public function dashboard(DashboardLoaderService $loader)
     {
-        $dashboardData = (new DashboardLoaderService)->load();
+        $dashboardData = $loader->load();
 
         return inertia('main/Dashboard', $dashboardData);
     }

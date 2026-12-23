@@ -13,6 +13,7 @@ use App\Models\Subscription;
 use App\Services\BillingHistoryService;
 use App\Services\BillingLedgerService;
 use App\Services\CheckExpiringSubscriptionService;
+use App\Services\SubscriptionDetailsService;
 use App\Services\SubscriptionService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -53,35 +54,14 @@ class SubscriptionController extends Controller
         return redirect()->route('subscriptions.show', $subscription->id)->with('success', 'Compromisso criado com sucesso!');
     }
 
-    public function show(Int $id)
+    public function show(int $id, SubscriptionDetailsService $details)
     {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        $subscription = $user->subscriptions()->with('billingCycle', 'category')->find($id);
-
-        if(!$subscription) {
+        $data = $details->load(Auth::user(), $id);
+        if ($data === null) {
             return redirect()->back()->with('error', 'Erro ao visualizar compromisso');
         }
 
-        $today = BillingLedgerService::todayFor($user);
-        app(BillingLedgerService::class)->generateThrough($subscription, $today->endOfMonth());
-        $subscription->refresh();
-        $subscription->total_paid = $subscription->occurrences()->whereNotNull('paid_at')->sum('paid_amount_cents') / 100;
-        $occurrences = $subscription->occurrences()->whereNull('voided_at')->with('subscription')->orderBy('due_date')->get()
-            ->map(fn ($occurrence) => $occurrence->payload($today));
-
-        if (!$subscription) {
-            return redirect()
-                ->route('subscriptions.index')
-                ->with('error', 'Compromisso não encontrado.');
-        }
-
-        return inertia('subscriptions/Subscription', [
-            'subscription' => $subscription,
-            'occurrences' => $occurrences,
-            'ledgerToday' => $today->toDateString(),
-            'priceHistory' => $subscription->priceHistory()->orderBy('id')->get(),
-        ]);
+        return inertia('subscriptions/Subscription', $data);
     }
 
     public function edit(Int $id)
@@ -103,7 +83,6 @@ class SubscriptionController extends Controller
 
     public function update(SubscriptionEditRequest $request, Subscription $subscription)
     {
-        if(Auth::id() !== $subscription->user_id) return redirect()->back()->with('error', 'Erro ao editar compromisso');
 
         $data = UpdateSubscriptionData::fromRequest($request);
 
