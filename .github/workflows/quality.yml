@@ -36,3 +36,94 @@ jobs:
       - run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/Operational
       - run: npm run build
       - run: php artisan test
+  postgres-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      source:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: vencilo_ci
+          POSTGRES_USER: vencilo_ci
+          POSTGRES_PASSWORD: ci-only-postgres
+        ports:
+          - 54321:5432
+        options: >-
+          --health-cmd "pg_isready -U vencilo_ci -d vencilo_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      recovery:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: vencilo_ci
+          POSTGRES_USER: vencilo_ci
+          POSTGRES_PASSWORD: ci-only-postgres
+        ports:
+          - 54322:5432
+        options: >-
+          --health-cmd "pg_isready -U vencilo_ci -d vencilo_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      DB_CONNECTION: pgsql
+      DB_URL: ''
+      DB_HOST: 127.0.0.1
+      DB_PORT: '54321'
+      DB_DATABASE: vencilo_ci
+      DB_USERNAME: vencilo_ci
+      DB_PASSWORD: ci-only-postgres
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      VENCILO_POSTGRES_REHEARSAL: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_pgsql, dom, curl, intl, zip
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Seed and validate an isolated source database
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate --force --seed
+          php tests/Operational/postgres_recovery.php seed
+          php tests/Operational/postgres_recovery.php verify > "$RUNNER_TEMP/vencilo-source.json"
+      - name: Dump and restore into a separate empty service
+        env:
+          SOURCE_CONTAINER: ${{ job.services.source.id }}
+          RECOVERY_CONTAINER: ${{ job.services.recovery.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$SOURCE_CONTAINER"
+          test -n "$RECOVERY_CONTAINER"
+          test "$SOURCE_CONTAINER" != "$RECOVERY_CONTAINER"
+          backup="$RUNNER_TEMP/vencilo-recovery.dump"
+          (set -C; docker exec "$SOURCE_CONTAINER" pg_dump -U vencilo_ci -d vencilo_ci --format=custom --no-owner --no-acl > "$backup")
+          docker exec -i "$SOURCE_CONTAINER" pg_restore --list < "$backup" >/dev/null
+          sha256sum "$backup" > "$backup.sha256"
+          sha256sum -c "$backup.sha256"
+          docker exec -i "$RECOVERY_CONTAINER" pg_restore -U vencilo_ci -d vencilo_ci --no-owner --no-acl --single-transaction --exit-on-error < "$backup"
+      - name: Rehearse app reads and migration status against restored data
+        env:
+          DB_PORT: '54322'
+        shell: bash
+        run: |
+          set -euo pipefail
+          php artisan migrate:status
+          php artisan migrate --force
+          php tests/Operational/postgres_recovery.php verify > "$RUNNER_TEMP/vencilo-restored.json"
+          cmp "$RUNNER_TEMP/vencilo-source.json" "$RUNNER_TEMP/vencilo-restored.json"
+          cat "$RUNNER_TEMP/vencilo-restored.json"
+          echo "Isolated PostgreSQL restore evidence matched."
+      - name: Remove temporary synthetic database dump
+        if: always()
+        run: rm -f "$RUNNER_TEMP/vencilo-recovery.dump" "$RUNNER_TEMP/vencilo-recovery.dump.sha256" "$RUNNER_TEMP/vencilo-source.json" "$RUNNER_TEMP/vencilo-restored.json"

@@ -19,9 +19,9 @@ sha256sum /private/new-backup.sqlite > /private/new-backup.sqlite.sha256
 
 Verifique o checksum protegido separadamente, contagens e somas de pagamentos em centavos; em uma instalação isolada com DB_DATABASE apontando exclusivamente para a cópia restaurada, confirme `php artisan migrate:status` e ensaie migrações, login e leitura. Mantenha scheduler/queue parados e a aplicação isolada. Nunca use `migrate:fresh` em uma base existente. Só altere a configuração para a cópia após checagem explícita do operador. Guarde a original intacta.
 
-## PostgreSQL no Compose (procedimento a ensaiar)
+## PostgreSQL no Compose
 
-Este procedimento pressupõe o Compose local fornecido, banco bills e usuário bills. **Não foi executado contra PostgreSQL neste ambiente.** Use projeto de recuperação distinto, destino privado e novo; confirme os nomes sem adivinhar. Primeiro pare os processos que escrevem.
+Este procedimento pressupõe o Compose local fornecido, banco bills e usuário bills. O job `postgres-recovery` da CI ensaia dump, checksum, restauração transacional e leitura da aplicação em dois serviços PostgreSQL 17 independentes, com dados exclusivamente sintéticos. O Compose completo e as configurações/volumes da implantação real ainda exigem ensaio isolado do operador, antes de qualquer migração ou cutover. Use projeto de recuperação distinto, destino privado e novo; confirme os nomes sem adivinhar. Primeiro pare os processos que escrevem.
 
 ```sh
 docker compose stop web scheduler queue
