@@ -1,3 +1,5 @@
+import FormFieldError from '@/components/ui/FormFieldError';
+
 export type CommitmentKind = 'fixed' | 'variable' | 'installment' | 'contract';
 export const commitmentLabels: Record<CommitmentKind, string> = {
     fixed: 'Recorrente (valor fixo)',
@@ -22,13 +24,13 @@ export const fieldClass = 'h-11 w-full rounded-lg bg-zinc-800 px-3 text-white ri
 
 export default function CommitmentMetadata({ prefix, value, errors, onChange }: { prefix: string; value: Metadata; errors: Partial<Record<keyof Metadata, string>>; onChange: (values: Partial<Metadata>) => void }) {
     function errorFor(key: keyof Metadata) {
-        return errors[key] ? <p className="mt-2 text-sm text-rose-200" role="alert" id={`${prefix}-error-${key}`}>{errors[key]}</p> : null;
+        return <FormFieldError id={`${prefix}-error-${key}`} message={errors[key]} />;
     }
     return (
         <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
                 <label htmlFor={`${prefix}-commitment_kind`} className="mb-2 block text-sm font-medium">Tipo de compromisso</label>
-                <select id={`${prefix}-commitment_kind`} className={fieldClass} value={value.commitment_kind} aria-invalid={!!errors.commitment_kind} onChange={(event) => {
+                <select id={`${prefix}-commitment_kind`} className={fieldClass} value={value.commitment_kind} aria-invalid={!!errors.commitment_kind} aria-describedby={errors.commitment_kind ? `${prefix}-error-commitment_kind` : undefined} onChange={(event) => {
                     const kind = event.target.value as CommitmentKind;
                     onChange({ commitment_kind: kind, ...(kind === 'installment' ? {} : { installment_count: '' }) });
                 }}>

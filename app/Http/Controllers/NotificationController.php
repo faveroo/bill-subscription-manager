@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\NotificationSettingsRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -42,12 +43,9 @@ class NotificationController extends Controller
         ]);
     }
 
-    public function updateSettings(Request $request): JsonResponse
+    public function updateSettings(NotificationSettingsRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'enabled' => ['required', 'boolean'],
-            'timezone' => ['required', 'string', 'max:64', 'timezone'],
-        ]);
+        $data = $request->validated();
 
         $user = $request->user();
         $user->billing_reminders_enabled = (bool) $data['enabled'];

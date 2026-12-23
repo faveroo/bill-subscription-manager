@@ -4,15 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Services\BillingLedgerService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use App\Http\Requests\ConfirmPaymentRequest;
 
 class BillingOccurrenceController extends Controller
 {
-    public function pay(Request $request, int $id, BillingLedgerService $ledger): RedirectResponse
+    public function pay(ConfirmPaymentRequest $request, int $id, BillingLedgerService $ledger): RedirectResponse
     {
-        $validated = $request->validate([
-            'paid_amount_cents' => ['nullable', 'integer', 'min:0', 'max:'.BillingLedgerService::MAX_PRICE_CENTS],
-        ]);
+        $validated = $request->validated();
 
         $ledger->confirmPayment($request->user(), $id, isset($validated['paid_amount_cents']) ? (int) $validated['paid_amount_cents'] : null);
 
